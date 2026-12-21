@@ -16,6 +16,13 @@ const bricolage = Bricolage_Grotesque({
 export const metadata: Metadata = {
   title: "Planszownik",
   description: "Wyniki, kolekcja i statystyki waszej ekipy planszówkowej.",
+  applicationName: "Planszownik",
+  // iOS "Add to Home Screen": open full screen, without Safari UI.
+  appleWebApp: {
+    capable: true,
+    title: "Planszownik",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {
