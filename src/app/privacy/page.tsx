@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       <section className="flex flex-col gap-2">
         <h2 className="font-heading text-xl font-semibold">Jakie dane zbieramy</h2>
         <ul className="list-disc space-y-1 pl-5">
-          <li>Z konta Google lub Facebook: imię i nazwisko, adres e-mail i zdjęcie profilowe.</li>
+          <li>Z konta Google: imię i nazwisko, adres e-mail i zdjęcie profilowe.</li>
           <li>Dane wpisane w aplikacji: kolekcja gier, rozgrywki, wyniki, notatki i dodane zdjęcia.</li>
           <li>Plik cookie sesji, potrzebny tylko do utrzymania zalogowania.</li>
         </ul>
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
           nie psuć statystyk pozostałych osób.
         </p>
         <p>
-          Dostęp aplikacji możesz też w każdej chwili cofnąć w ustawieniach konta Google lub Facebook.
+          Dostęp aplikacji możesz też w każdej chwili cofnąć w ustawieniach konta Google.
         </p>
       </section>
     </main>

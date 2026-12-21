@@ -18,14 +18,6 @@ export const auth = betterAuth({
       clientId: process.env.GOOGLE_CLIENT_ID ?? "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
     },
-    facebook: {
-      clientId: process.env.FACEBOOK_CLIENT_ID ?? "",
-      clientSecret: process.env.FACEBOOK_CLIENT_SECRET ?? "",
-    },
-  },
-  account: {
-    // Same person signing in with Google and Facebook (same e-mail) gets one account.
-    accountLinking: { enabled: true, trustedProviders: ["google", "facebook"] },
   },
   user: {
     additionalFields: {
