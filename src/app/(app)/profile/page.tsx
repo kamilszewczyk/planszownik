@@ -1,0 +1,69 @@
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/page-skeleton";
+import { count, eq } from "drizzle-orm";
+import { ChevronRight, ShieldCheck } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Avatar } from "@/components/avatar";
+import { SignOutButton } from "@/components/sign-out-button";
+import { db } from "@/db";
+import { user } from "@/db/schema";
+import { requireApprovedUser } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Profil · Planszownik" };
+
+async function ProfileContent() {
+  const current = await requireApprovedUser();
+  const isAdmin = current.role === "admin";
+
+  let pendingCount = 0;
+  if (isAdmin) {
+    const [row] = await db.select({ value: count() }).from(user).where(eq(user.status, "pending"));
+    pendingCount = row?.value ?? 0;
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex items-center gap-3.5">
+        <Avatar name={current.name} seed={current.id} className="size-16 text-[22px]" />
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-heading text-[26px] font-bold">{current.name}</h1>
+          <div className="truncate text-[13px] text-muted-foreground">
+            {current.email}
+            {isAdmin && " · Admin"}
+          </div>
+        </div>
+      </header>
+
+      {isAdmin && (
+        <Link
+          href="/admin"
+          className="flex items-center gap-3 rounded-2xl border border-primary bg-win-surface px-4 py-3.5"
+        >
+          <ShieldCheck className="size-[22px] text-highlight" strokeWidth={1.9} aria-hidden="true" />
+          <span className="flex-1 text-[15px] font-semibold">Administracja</span>
+          {pendingCount > 0 ? (
+            <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
+              {pendingCount} {pendingCount === 1 ? "czeka" : "czekają"}
+            </span>
+          ) : (
+            <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
+          )}
+        </Link>
+      )}
+
+      <section className="flex flex-col gap-2.5">
+        <h2 className="font-heading text-xl font-semibold">Ustawienia</h2>
+        <SignOutButton />
+      </section>
+    </div>
+  );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ProfileContent />
+    </Suspense>
+  );
+}
