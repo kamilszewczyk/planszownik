@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeText } from "@/lib/text";
+
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -9,22 +11,14 @@ import { cn } from "@/lib/utils";
 
 type Tab = "collection" | "catalog";
 
-function normalize(text: string) {
-  return text
-    .toLocaleLowerCase("pl")
-    .replace(/ł/g, "l")
-    .normalize("NFKD")
-    .replace(/\p{Diacritic}/gu, "");
-}
-
 export function GamesBrowser({ games }: { games: GameListItem[] }) {
   const owned = games.filter((g) => g.inCollection);
   const [tab, setTab] = useState<Tab>(owned.length > 0 ? "collection" : "catalog");
   const [query, setQuery] = useState("");
 
   const source = tab === "collection" ? owned : games;
-  const q = normalize(query.trim());
-  const visible = q ? source.filter((g) => normalize(`${g.displayName ?? ""} ${g.name}`).includes(q)) : source;
+  const q = normalizeText(query.trim());
+  const visible = q ? source.filter((g) => normalizeText(`${g.displayName ?? ""} ${g.name}`).includes(q)) : source;
 
   const tabs: { id: Tab; label: string; count: number }[] = [
     { id: "collection", label: "Moja kolekcja", count: owned.length },

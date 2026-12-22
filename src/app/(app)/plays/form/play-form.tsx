@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeText } from "@/lib/text";
+
 import { Crown, Search, UserPlus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -185,8 +187,8 @@ function PlayFormInner({
   const added = new Set(rows.flatMap((r) => (r.playerId ? [r.playerId] : [])));
   const available = players.filter((p) => !added.has(p.id));
   const suggestions = available.slice(0, SUGGESTIONS);
-  const q = playerQuery.trim().toLocaleLowerCase("pl");
-  const filtered = q ? available.filter((p) => p.name.toLocaleLowerCase("pl").includes(q)) : available;
+  const q = normalizeText(playerQuery);
+  const filtered = q ? available.filter((p) => normalizeText(p.name).includes(q)) : available;
 
   function submit() {
     setError(null);

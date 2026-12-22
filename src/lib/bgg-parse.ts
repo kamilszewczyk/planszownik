@@ -1,5 +1,6 @@
 // Pure helpers for the BoardGameGeek XML API2 (no network, safe to unit test).
 import { XMLParser } from "fast-xml-parser";
+import { normalizeText as normalize } from "./text";
 
 export type GameInput = { kind: "empty" } | { kind: "bggId"; id: number } | { kind: "name"; query: string };
 
@@ -107,15 +108,6 @@ export function parseThingXml(xml: string): BggThing[] {
   });
 }
 
-function normalize(text: string): string {
-  return text
-    .toLocaleLowerCase("pl")
-    .replace(/ł/g, "l") // "ł" has no Unicode decomposition
-    .normalize("NFKD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 /** 0 = exact, 1 = starts with the query, 2 = a word starts with it, 3 = anything else. */
 export function matchQuality(name: string, query: string): number {

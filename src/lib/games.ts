@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, exists, ilike, inArray, or, sql } from "drizzle-orm";
+import { type AnyColumn, and, desc, eq, exists, inArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { collectionItem, game, gameName, play } from "@/db/schema";
 import { getBggThing } from "./bgg";
@@ -45,19 +45,21 @@ export type GameListItem = Awaited<ReturnType<typeof listGames>>[number];
 
 /** Search the group catalog by any known name (including alternate BGG names). */
 export async function searchCatalog(userId: string, query: string, limit = 10) {
+  // Accent-insensitive (Postgres unaccent): "skrzydlach" finds "Na skrzydłach".
   const pattern = `%${escapeLike(query)}%`;
+  const matches = (column: AnyColumn) => sql`unaccent(lower(${column})) like unaccent(lower(${pattern}))`;
   return db
     .select({ ...listColumns, playCount, inCollection: inCollection(userId) })
     .from(game)
     .where(
       or(
-        ilike(game.name, pattern),
-        ilike(game.displayName, pattern),
+        matches(game.name),
+        matches(game.displayName),
         exists(
           db
             .select({ one: sql`1` })
             .from(gameName)
-            .where(and(eq(gameName.gameId, game.id), ilike(gameName.name, pattern))),
+            .where(and(eq(gameName.gameId, game.id), matches(gameName.name))),
         ),
       ),
     )

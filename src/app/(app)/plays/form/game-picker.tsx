@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeText } from "@/lib/text";
+
 import { Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,11 +13,13 @@ import { cn } from "@/lib/utils";
 
 const sectionLabel = "text-[13px] font-semibold tracking-[0.06em] text-muted-foreground uppercase";
 
-function normalize(text: string) {
-  return text.toLocaleLowerCase("pl").replace(/ł/g, "l").normalize("NFKD").replace(/\p{Diacritic}/gu, "");
-}
-
-export function GameThumb({ game, className }: { game: Pick<PlayFormGame, "id" | "title" | "thumbnailUrl">; className?: string }) {
+export function GameThumb({
+  game,
+  className,
+}: {
+  game: Pick<PlayFormGame, "id" | "title" | "thumbnailUrl">;
+  className?: string;
+}) {
   return (
     <span
       className={cn(
@@ -44,7 +48,7 @@ export function GamePicker({
   onClose?: () => void;
 }) {
   const [query, setQuery] = useState("");
-  const q = normalize(query.trim());
+  const q = normalizeText(query.trim());
 
   const recent = games
     .filter((g) => g.lastPlayedAt)
@@ -52,7 +56,7 @@ export function GamePicker({
     .slice(0, 4);
   const mine = games.filter((g) => g.inCollection);
   const others = games.filter((g) => !g.inCollection);
-  const matches = q ? games.filter((g) => normalize(g.title).includes(q)) : [];
+  const matches = q ? games.filter((g) => normalizeText(g.title).includes(q)) : [];
 
   const row = (g: PlayFormGame) => (
     <button
@@ -72,7 +76,12 @@ export function GamePicker({
       <header className="flex items-center justify-between">
         <h1 className="font-heading text-[26px] font-bold tracking-tight">W co gracie?</h1>
         {onClose && (
-          <button type="button" aria-label="Zamknij" onClick={onClose} className="-mr-2.5 flex size-11 items-center justify-center">
+          <button
+            type="button"
+            aria-label="Zamknij"
+            onClick={onClose}
+            className="-mr-2.5 flex size-11 items-center justify-center"
+          >
             <X className="size-6" aria-hidden="true" />
           </button>
         )}
