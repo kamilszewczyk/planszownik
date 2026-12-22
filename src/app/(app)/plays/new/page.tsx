@@ -25,6 +25,7 @@ async function NewPlayContent({ searchParams }: { searchParams: Promise<{ game?:
         scoringType: null,
         notes: "",
         participants: [{ playerId: data.myPlayerId, score: null, isWinner: false }],
+        photoCount: 0,
       }}
     />
   );

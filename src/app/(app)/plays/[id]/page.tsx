@@ -12,6 +12,7 @@ import { canEditPlay, getPlay, sortParticipants, UUID_RE } from "@/lib/plays";
 import { requireApprovedUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { DeletePlayButton } from "./delete-play-button";
+import { PlayPhotos } from "./play-photos";
 
 export const metadata: Metadata = { title: "Rozgrywka · Planszownik" };
 
@@ -126,6 +127,8 @@ async function PlayContent({ params }: { params: Promise<{ id: string }> }) {
           );
         })}
       </section>
+
+      <PlayPhotos playId={p.id} photoIds={p.photos.map((ph) => ph.id)} editable={editable} />
 
       {p.notes && (
         <section className="flex flex-col gap-2">

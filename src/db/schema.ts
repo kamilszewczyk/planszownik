@@ -90,6 +90,9 @@ export const play = pgTable(
     playedAt: timestamp("played_at", { withTimezone: true }).defaultNow().notNull(),
     /** Set when the play was timed with the in-app timer. */
     startedAt: timestamp("started_at", { withTimezone: true }),
+    /** Timer pause: when the current pause began (null = running) and total paused seconds so far. */
+    pausedAt: timestamp("paused_at", { withTimezone: true }),
+    pausedSeconds: integer("paused_seconds").default(0).notNull(),
     durationMin: integer("duration_min"),
     scoringType: text("scoring_type").$type<ScoringType>().default("points").notNull(),
     location: text("location"),
@@ -101,7 +104,11 @@ export const play = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (t) => [index("play_game_id_idx").on(t.gameId), index("play_played_at_idx").on(t.playedAt)],
+  (t) => [
+    index("play_game_id_idx").on(t.gameId),
+    index("play_played_at_idx").on(t.playedAt),
+    index("play_status_idx").on(t.status),
+  ],
 );
 
 export const playParticipant = pgTable(

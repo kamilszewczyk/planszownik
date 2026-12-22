@@ -13,6 +13,7 @@ import { formatMinutes, formatPlayers } from "@/lib/format";
 import { gameTitle } from "@/lib/games";
 import { requireApprovedUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { startPlayAction } from "../../plays/timer-actions";
 import { CollectionToggle } from "./collection-toggle";
 
 export const metadata: Metadata = { title: "Gra · Planszownik" };
@@ -109,13 +110,15 @@ async function GameContent({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         <div className="flex gap-2.5">
-          <Link
-            href={`/plays/new?game=${g.id}&timer=1`}
-            className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl bg-primary text-[15px] font-semibold text-primary-foreground"
-          >
-            <Timer className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
-            Zacznij partię
-          </Link>
+          <form action={startPlayAction.bind(null, g.id)} className="flex flex-1">
+            <button
+              type="submit"
+              className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl bg-primary text-[15px] font-semibold text-primary-foreground"
+            >
+              <Timer className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
+              Zacznij partię
+            </button>
+          </form>
           <Link
             href={`/plays/new?game=${g.id}`}
             className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl border border-border bg-card text-[15px] font-semibold"

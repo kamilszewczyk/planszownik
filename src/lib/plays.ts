@@ -164,3 +164,41 @@ export function canEditPlay(
 }
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Seconds on the timer: since start, minus pauses (a running pause counts up to `now`). */
+export function elapsedSeconds(
+  p: { startedAt: Date | null; pausedAt: Date | null; pausedSeconds: number },
+  now: Date = new Date(),
+): number {
+  if (!p.startedAt) return 0;
+  const end = p.pausedAt ?? now;
+  return Math.max(0, Math.floor((end.getTime() - p.startedAt.getTime()) / 1000) - p.pausedSeconds);
+}
+
+/** The most recent timed play in progress that the user started or sits at. */
+export async function findRunningPlay(userId: string, playerId: string) {
+  const rows = await db
+    .select({
+      id: play.id,
+      startedAt: play.startedAt,
+      pausedAt: play.pausedAt,
+      pausedSeconds: play.pausedSeconds,
+      gameName: game.name,
+      gameDisplayName: game.displayName,
+      gameId: game.id,
+      thumbnailUrl: game.thumbnailUrl,
+    })
+    .from(play)
+    .innerJoin(game, eq(game.id, play.gameId))
+    .where(
+      and(
+        eq(play.status, "in_progress"),
+        sql`(${play.createdById} = ${userId} or exists (
+          select 1 from ${playParticipant} where ${playParticipant.playId} = ${play.id} and ${playParticipant.playerId} = ${playerId}
+        ))`,
+      ),
+    )
+    .orderBy(desc(play.startedAt))
+    .limit(1);
+  return rows[0] ?? null;
+}

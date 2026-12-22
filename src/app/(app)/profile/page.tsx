@@ -1,14 +1,15 @@
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/page-skeleton";
-import { count, eq } from "drizzle-orm";
+import { count, eq, isNull, sql } from "drizzle-orm";
 import { ChevronRight, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { SignOutButton } from "@/components/sign-out-button";
 import { db } from "@/db";
-import { user } from "@/db/schema";
+import { playParticipant, player, user } from "@/db/schema";
 import { requireApprovedUser } from "@/lib/session";
+import { GuestsSection } from "./guests-section";
 
 export const metadata: Metadata = { title: "Profil · Planszownik" };
 
@@ -21,6 +22,32 @@ async function ProfileContent() {
     const [row] = await db.select({ value: count() }).from(user).where(eq(user.status, "pending"));
     pendingCount = row?.value ?? 0;
   }
+
+  const [guestRows, accounts] = await Promise.all([
+    db
+      .select({
+        id: player.id,
+        name: player.name,
+        createdById: player.createdById,
+        addedBy: sql<string | null>`(select p2.name from ${player} p2 where p2.user_id = ${player.createdById})`,
+        plays: sql<number>`(select count(*)::int from ${playParticipant} where ${playParticipant.playerId} = ${player.id})`,
+      })
+      .from(player)
+      .where(isNull(player.userId)),
+    db.query.user.findMany({ where: eq(user.status, "approved"), columns: { id: true, name: true, email: true } }),
+  ]);
+  const guests = guestRows
+    .map((g) => ({
+      id: g.id,
+      name: g.name,
+      plays: g.plays,
+      addedBy: g.createdById === current.id ? "Ty" : g.addedBy,
+      manageable: isAdmin || g.createdById === current.id,
+    }))
+    .sort((a, b) => Number(b.manageable) - Number(a.manageable) || b.plays - a.plays);
+  const accountOptions = accounts
+    .map((a) => ({ id: a.id, label: `${a.name} (${a.email})` }))
+    .sort((a, b) => a.label.localeCompare(b.label, "pl"));
 
   return (
     <div className="flex flex-col gap-6">
@@ -51,6 +78,8 @@ async function ProfileContent() {
           )}
         </Link>
       )}
+
+      <GuestsSection guests={guests} accounts={accountOptions} />
 
       <section className="flex flex-col gap-2.5">
         <h2 className="font-heading text-xl font-semibold">Ustawienia</h2>

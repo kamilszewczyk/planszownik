@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { game, play, playParticipant, player, type ScoringType } from "@/db/schema";
+import { game, play, playParticipant, playPhoto, player, type ScoringType } from "@/db/schema";
+import { deleteBlobs, deletePlayPhoto } from "@/lib/photos";
 import { toDayKey } from "@/lib/format";
 import { positionsByScore } from "@/lib/play-results";
 import { canEditPlay, getPlay, UUID_RE } from "@/lib/plays";
@@ -152,6 +153,18 @@ export async function deletePlayAction(playId: string) {
   const existing = await getPlay(playId);
   if (!existing || !canEditPlay(existing, user.id)) return;
   await db.delete(play).where(eq(play.id, playId));
+  await deleteBlobs(existing.photos.map((p) => p.url));
   revalidatePath("/", "layout");
   redirect("/plays");
+}
+
+export async function deletePhotoAction(photoId: string) {
+  const user = await requireApprovedUser();
+  if (!UUID_RE.test(photoId)) return;
+  const photo = await db.query.playPhoto.findFirst({ where: eq(playPhoto.id, photoId) });
+  if (!photo) return;
+  const existing = await getPlay(photo.playId);
+  if (!existing || !canEditPlay(existing, user.id)) return;
+  await deletePlayPhoto(photo);
+  revalidatePath("/", "layout");
 }

@@ -4,11 +4,13 @@ import { Crown, Search, UserPlus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Avatar } from "@/components/avatar";
+import { MAX_PHOTOS, PhotoPicker } from "@/components/photo-picker";
 import { Button } from "@/components/ui/button";
 import type { ScoringType } from "@/db/schema";
 import { plural } from "@/lib/format";
 import { parseScore, winnersByScore } from "@/lib/play-results";
 import type { PlayerOption, PlayFormGame } from "@/lib/plays";
+import { uploadPlayPhoto } from "@/lib/resize-image";
 import { cn } from "@/lib/utils";
 import { savePlayAction, type SavePlayInput } from "../actions";
 import { DateField } from "./date-field";
@@ -34,6 +36,7 @@ export type PlayFormInitial = {
   scoringType: ScoringType | null;
   notes: string;
   participants: { playerId: string; score: number | null; isWinner: boolean }[];
+  photoCount: number;
 };
 
 const SCORING: { value: ScoringType; label: string }[] = [
@@ -51,6 +54,7 @@ export function PlayForm({
   myUserId,
   today,
   initial,
+  finishing = false,
 }: {
   games: PlayFormGame[];
   players: PlayerOption[];
@@ -58,6 +62,8 @@ export function PlayForm({
   myUserId: string;
   today: string;
   initial: PlayFormInitial;
+  /** Entering results of a play timed with the stopwatch. */
+  finishing?: boolean;
 }) {
   const router = useRouter();
   const playersById = new Map(players.map((p) => [p.id, p]));
@@ -74,7 +80,7 @@ export function PlayForm({
   const [scoringType, setScoringType] = useState<ScoringType>(initial.scoringType ?? selectedGame?.scoringType ?? "points");
   const [notes, setNotes] = useState(initial.notes);
   // Once the user taps a crown, stop picking winners from the scores.
-  const [manualWinners, setManualWinners] = useState(Boolean(initial.playId));
+  const [manualWinners, setManualWinners] = useState(Boolean(initial.playId) && !finishing);
   const [rows, setRows] = useState<Row[]>(() =>
     initial.participants.flatMap((pp) => {
       const p = playersById.get(pp.playerId);
@@ -96,6 +102,8 @@ export function PlayForm({
   const [showAll, setShowAll] = useState(false);
   const [playerQuery, setPlayerQuery] = useState("");
   const [guestName, setGuestName] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -188,8 +196,14 @@ export function PlayForm({
     };
     startTransition(async () => {
       const result = await savePlayAction(input);
-      if ("error" in result) setError(result.error);
-      else router.push(`/plays/${result.playId}`);
+      if ("error" in result) return setError(result.error);
+      let failed = 0;
+      for (const [i, file] of photos.entries()) {
+        setProgress(`Wysyłam zdjęcia ${i + 1}/${photos.length}…`);
+        await uploadPlayPhoto(result.playId, file).catch(() => failed++);
+      }
+      if (failed) alert(`Rozgrywka zapisana, ale ${failed} ${plural(failed, "zdjęcia", "zdjęć", "zdjęć")} nie udało się wysłać. Dodaj je na stronie rozgrywki.`);
+      router.push(`/plays/${result.playId}`);
     });
   }
 
@@ -201,7 +215,7 @@ export function PlayForm({
     <div className="flex flex-col gap-5">
       <header className="flex items-center justify-between">
         <h1 className="font-heading text-[26px] font-bold tracking-tight">
-          {initial.playId ? "Edycja rozgrywki" : "Nowa rozgrywka"}
+          {finishing ? "Wyniki partii" : initial.playId ? "Edycja rozgrywki" : "Nowa rozgrywka"}
         </h1>
         <button type="button" aria-label="Zamknij" onClick={() => router.back()} className="-mr-2.5 flex size-11 items-center justify-center">
           <X className="size-6" aria-hidden="true" />
@@ -454,13 +468,20 @@ export function PlayForm({
         />
       </div>
 
+      <PhotoPicker
+        files={photos}
+        onChange={setPhotos}
+        max={MAX_PHOTOS - initial.photoCount}
+        label={initial.photoCount > 0 ? "Dodaj zdjęcia (pozostałe zmienisz na stronie rozgrywki)" : "Zdjęcia (opcjonalnie)"}
+      />
+
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}
       <Button type="button" size="xl" disabled={pending} onClick={submit}>
-        {pending ? "Zapisuję…" : initial.playId ? "Zapisz zmiany" : "Zapisz rozgrywkę"}
+        {pending ? (progress ?? "Zapisuję…") : initial.playId && !finishing ? "Zapisz zmiany" : "Zapisz rozgrywkę"}
       </Button>
     </div>
   );
