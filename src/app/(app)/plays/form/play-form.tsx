@@ -132,8 +132,20 @@ function PlayFormInner({
   }
 
   function addGuest() {
-    const name = guestName?.trim();
+    const name = guestName?.trim().replace(/\s+/g, " ");
     if (!name) return;
+    const same = (other: string) => other.toLocaleLowerCase("pl") === name.toLocaleLowerCase("pl");
+    if (rows.some((r) => same(r.name))) {
+      setGuestName(null);
+      return;
+    }
+    // Someone with this name already exists: add that person instead of a duplicate guest.
+    const existing = players.find((p) => same(p.name) && p.isGuest) ?? players.find((p) => same(p.name));
+    if (existing) {
+      addPlayer(existing);
+      setGuestName(null);
+      return;
+    }
     setRows((current) => [
       ...current,
       { key: `new-${crypto.randomUUID()}`, newGuestName: name, name, sub: "Nowy gość", isGuest: true, score: "", isWinner: false },

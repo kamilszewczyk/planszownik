@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -32,6 +32,8 @@ export type SavePlayInput = {
 };
 
 const SCORING_TYPES: ScoringType[] = ["points", "win_lose", "cooperative"];
+
+class DuplicatePlayerError extends Error {}
 
 function validate(input: SavePlayInput): string | null {
   if (!UUID_RE.test(input.gameId)) return "Wybierz grę.";
@@ -118,13 +120,23 @@ export async function savePlayAction(input: SavePlayInput): Promise<{ playId: st
         if (p.playerId) {
           playerIds.push(p.playerId);
         } else {
-          const [guest] = await tx
-            .insert(player)
-            .values({ name: p.newGuestName!.trim(), createdById: user.id })
-            .returning({ id: player.id });
-          playerIds.push(guest.id);
+          // Reuse an existing guest with the same name instead of creating a duplicate.
+          const name = p.newGuestName!.trim().replace(/\s+/g, " ");
+          const [existingGuest] = await tx
+            .select({ id: player.id })
+            .from(player)
+            .where(and(isNull(player.userId), sql`lower(${player.name}) = lower(${name})`))
+            .orderBy(asc(player.createdAt))
+            .limit(1);
+          if (existingGuest) {
+            playerIds.push(existingGuest.id);
+          } else {
+            const [guest] = await tx.insert(player).values({ name, createdById: user.id }).returning({ id: player.id });
+            playerIds.push(guest.id);
+          }
         }
       }
+      if (new Set(playerIds).size !== playerIds.length) throw new DuplicatePlayerError();
 
       await tx.insert(playParticipant).values(
         input.participants.map((p, i) => ({
@@ -138,6 +150,7 @@ export async function savePlayAction(input: SavePlayInput): Promise<{ playId: st
       return id;
     });
   } catch (e) {
+    if (e instanceof DuplicatePlayerError) return { error: "Ten sam gracz jest dodany dwa razy." };
     // E.g. a player that was removed meanwhile (foreign key violation).
     console.error(e);
     return { error: "Nie udało się zapisać rozgrywki. Odśwież stronę i spróbuj ponownie." };
