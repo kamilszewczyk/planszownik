@@ -1,6 +1,7 @@
 import "server-only";
 import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { col } from "@/db/sql";
 import { collectionItem, game, play, playParticipant, player, user } from "@/db/schema";
 
 export async function getPlayerForUser(userId: string) {
@@ -88,10 +89,10 @@ export async function listPlayFormGames(userId: string): Promise<PlayFormGame[]>
       playingTime: game.playingTime,
       scoringType: game.scoringType,
       inCollection: sql<boolean>`exists (
-        select 1 from ${collectionItem} where ${collectionItem.gameId} = ${game.id} and ${collectionItem.userId} = ${userId}
+        select 1 from ${collectionItem} where ${col(collectionItem.gameId)} = ${col(game.id)} and ${col(collectionItem.userId)} = ${userId}
       )`,
       lastPlayedAt: sql<string | null>`(
-        select max(${play.playedAt}) from ${play} where ${play.gameId} = ${game.id} and ${play.status} = 'finished'
+        select max(${col(play.playedAt)}) from ${play} where ${col(play.gameId)} = ${col(game.id)} and ${col(play.status)} = 'finished'
       )`,
     })
     .from(game);

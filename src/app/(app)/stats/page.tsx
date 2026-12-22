@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { GameCover } from "@/components/game-cover";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { db } from "@/db";
+import { col } from "@/db/sql";
 import { collectionItem, game, player, playParticipant, user } from "@/db/schema";
 import { plural, toDayKey } from "@/lib/format";
 import { getPlayerForUser, UUID_RE } from "@/lib/plays";
@@ -72,7 +73,7 @@ async function StatsContent({ searchParams }: { searchParams: SearchParams }) {
     .from(player)
     .where(
       sql`${player.userId} in (select ${user.id} from ${user} where ${user.status} = 'approved')
-          or exists (select 1 from ${playParticipant} where ${playParticipant.playerId} = ${player.id})`,
+          or exists (select 1 from ${playParticipant} where ${col(playParticipant.playerId)} = ${col(player.id)})`,
     );
   const subject = people.find((p) => p.id === requested) ?? people.find((p) => p.id === me.id) ?? me;
   const isMe = subject.id === me.id;

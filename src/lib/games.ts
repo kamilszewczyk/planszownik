@@ -1,6 +1,7 @@
 import "server-only";
-import { type AnyColumn, and, desc, eq, exists, inArray, or, sql } from "drizzle-orm";
+import { and, type SQL, desc, eq, exists, inArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { col } from "@/db/sql";
 import { collectionItem, game, gameName, play } from "@/db/schema";
 import { getBggThing } from "./bgg";
 
@@ -13,13 +14,13 @@ function escapeLike(text: string): string {
 }
 
 const playCount = sql<number>`(
-  select count(*)::int from ${play} where ${play.gameId} = ${game.id} and ${play.status} = 'finished'
+  select count(*)::int from ${play} where ${col(play.gameId)} = ${col(game.id)} and ${col(play.status)} = 'finished'
 )`;
 
 function inCollection(userId: string) {
   return sql<boolean>`exists (
     select 1 from ${collectionItem}
-    where ${collectionItem.gameId} = ${game.id} and ${collectionItem.userId} = ${userId}
+    where ${col(collectionItem.gameId)} = ${col(game.id)} and ${col(collectionItem.userId)} = ${userId}
   )`;
 }
 
@@ -47,19 +48,19 @@ export type GameListItem = Awaited<ReturnType<typeof listGames>>[number];
 export async function searchCatalog(userId: string, query: string, limit = 10) {
   // Accent-insensitive (Postgres unaccent): "skrzydlach" finds "Na skrzydłach".
   const pattern = `%${escapeLike(query)}%`;
-  const matches = (column: AnyColumn) => sql`unaccent(lower(${column})) like unaccent(lower(${pattern}))`;
+  const matches = (column: SQL) => sql`unaccent(lower(${column})) like unaccent(lower(${pattern}))`;
   return db
     .select({ ...listColumns, playCount, inCollection: inCollection(userId) })
     .from(game)
     .where(
       or(
-        matches(game.name),
-        matches(game.displayName),
+        matches(col(game.name)),
+        matches(col(game.displayName)),
         exists(
           db
             .select({ one: sql`1` })
             .from(gameName)
-            .where(and(eq(gameName.gameId, game.id), matches(gameName.name))),
+            .where(and(sql`${col(gameName.gameId)} = ${col(game.id)}`, matches(col(gameName.name)))),
         ),
       ),
     )

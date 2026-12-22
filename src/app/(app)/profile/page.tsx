@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { SignOutButton } from "@/components/sign-out-button";
 import { db } from "@/db";
+import { col } from "@/db/sql";
 import { playParticipant, player, user } from "@/db/schema";
 import { requireApprovedUser } from "@/lib/session";
 import { GuestsSection } from "./guests-section";
@@ -35,8 +36,8 @@ async function ProfileContent() {
         id: player.id,
         name: player.name,
         createdById: player.createdById,
-        addedBy: sql<string | null>`(select p2.name from ${player} p2 where p2.user_id = ${player.createdById})`,
-        plays: sql<number>`(select count(*)::int from ${playParticipant} where ${playParticipant.playerId} = ${player.id})`,
+        addedBy: sql<string | null>`(select p2.name from ${player} p2 where p2.user_id = ${col(player.createdById)})`,
+        plays: sql<number>`(select count(*)::int from ${playParticipant} where ${col(playParticipant.playerId)} = ${col(player.id)})`,
       })
       .from(player)
       .where(isNull(player.userId)),
