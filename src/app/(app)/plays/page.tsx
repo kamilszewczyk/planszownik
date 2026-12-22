@@ -8,11 +8,14 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { play } from "@/db/schema";
 import { plural } from "@/lib/format";
-import { listPlays, UUID_RE } from "@/lib/plays";
+import { countPlays, listPlays, UUID_RE } from "@/lib/plays";
 import { requireApprovedUser } from "@/lib/session";
 import { HistoryFilters } from "./history-filters";
 
 export const metadata: Metadata = { title: "Historia · Planszownik" };
+
+// History loads in pages, so years of plays stay quick to render.
+const PAGE_SIZE = 50;
 
 const monthFormatter = new Intl.DateTimeFormat("pl-PL", { month: "long", year: "numeric", timeZone: "Europe/Warsaw" });
 
@@ -25,6 +28,7 @@ async function HistoryContent({ searchParams }: { searchParams: SearchParams }) 
   const gameId = one(params.game);
   const playerId = one(params.player);
   const year = Number(one(params.year));
+  const pages = Math.min(Math.max(1, Number(one(params.pages)) || 1), 100);
 
   const filters = {
     gameId: gameId && UUID_RE.test(gameId) ? gameId : undefined,
@@ -32,8 +36,9 @@ async function HistoryContent({ searchParams }: { searchParams: SearchParams }) 
     year: Number.isInteger(year) && year > 1990 && year < 2200 ? year : undefined,
   };
 
-  const [plays, games, players, years] = await Promise.all([
-    listPlays(filters),
+  const [plays, total, games, players, years] = await Promise.all([
+    listPlays({ ...filters, limit: pages * PAGE_SIZE }),
+    countPlays(filters),
     db.query.game.findMany({ columns: { id: true, name: true, displayName: true } }),
     db.query.player.findMany({ columns: { id: true, name: true, userId: true } }),
     db.execute<{ year: number }>(
@@ -41,6 +46,11 @@ async function HistoryContent({ searchParams }: { searchParams: SearchParams }) 
           from ${play} where ${play.status} = 'finished' order by 1 desc`,
     ),
   ]);
+
+  const moreParams = new URLSearchParams({ pages: String(pages + 1) });
+  if (filters.gameId) moreParams.set("game", filters.gameId);
+  if (filters.playerId) moreParams.set("player", filters.playerId);
+  if (filters.year) moreParams.set("year", String(filters.year));
 
   const now = new Date();
   const groups: { label: string; plays: typeof plays }[] = [];
@@ -54,7 +64,7 @@ async function HistoryContent({ searchParams }: { searchParams: SearchParams }) 
   return (
     <>
       <p className="-mt-3 text-sm text-muted-foreground">
-        {plays.length} {plural(plays.length, "rozgrywka", "rozgrywki", "rozgrywek")}
+        {total} {plural(total, "rozgrywka", "rozgrywki", "rozgrywek")}
       </p>
       <HistoryFilters
         games={games
@@ -64,7 +74,11 @@ async function HistoryContent({ searchParams }: { searchParams: SearchParams }) 
           .map((p) => ({ id: p.id, label: p.userId ? p.name : `${p.name} (gość)` }))
           .sort((a, b) => a.label.localeCompare(b.label, "pl"))}
         years={years.rows.map((r) => r.year)}
-        value={{ game: filters.gameId ?? "", player: filters.playerId ?? "", year: filters.year ? String(filters.year) : "" }}
+        value={{
+          game: filters.gameId ?? "",
+          player: filters.playerId ?? "",
+          year: filters.year ? String(filters.year) : "",
+        }}
       />
       {groups.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border px-6 py-10 text-center">
@@ -79,11 +93,23 @@ async function HistoryContent({ searchParams }: { searchParams: SearchParams }) 
       {groups.map((g) => (
         <section key={g.label} className="flex flex-col gap-2.5">
           <h2 className="font-heading text-lg font-semibold first-letter:uppercase">{g.label}</h2>
-          {g.plays.map((p) => (
-            <PlayListItem key={p.id} play={p} now={now} />
-          ))}
+          <div className="grid gap-2.5 lg:grid-cols-2 lg:gap-4">
+            {g.plays.map((p) => (
+              <PlayListItem key={p.id} play={p} now={now} />
+            ))}
+          </div>
         </section>
       ))}
+      {total > plays.length && (
+        <Link
+          href={`/plays?${moreParams}`}
+          scroll={false}
+          replace
+          className="flex h-12 items-center justify-center rounded-2xl border border-border bg-card text-sm font-semibold hover:border-muted-foreground/50"
+        >
+          Pokaż starsze
+        </Link>
+      )}
     </>
   );
 }

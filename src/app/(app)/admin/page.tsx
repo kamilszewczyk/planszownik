@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { NarrowPage } from "@/components/narrow-page";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { asc, desc } from "drizzle-orm";
 import type { Metadata } from "next";
@@ -113,8 +114,10 @@ async function AdminContent() {
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <AdminContent />
-    </Suspense>
+    <NarrowPage>
+      <Suspense fallback={<PageSkeleton />}>
+        <AdminContent />
+      </Suspense>
+    </NarrowPage>
   );
 }

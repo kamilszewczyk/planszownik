@@ -52,7 +52,13 @@ export async function listPlayerOptions(myPlayerId: string): Promise<PlayerOptio
     .where(sql`${player.userId} is null or ${user.status} = 'approved'`);
 
   return rows
-    .map((r) => ({ id: r.id, name: r.name, isGuest: r.userId === null, createdById: r.createdById, coPlays: r.coPlays }))
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      isGuest: r.userId === null,
+      createdById: r.createdById,
+      coPlays: r.coPlays,
+    }))
     .sort((a, b) => b.coPlays - a.coPlays || a.name.localeCompare(b.name, "pl"));
 }
 
@@ -100,15 +106,17 @@ export async function listPlayFormGames(userId: string): Promise<PlayFormGame[]>
 
 export type PlayFilters = { gameId?: string; playerId?: string; year?: number; limit?: number };
 
-/** Finished plays of the whole group, newest first, with game, participants and photo count. */
-export async function listPlays(filters: PlayFilters = {}) {
+function playConditions(filters: PlayFilters) {
   const conditions = [eq(play.status, "finished")];
   if (filters.gameId) conditions.push(eq(play.gameId, filters.gameId));
   if (filters.playerId) {
     conditions.push(
       inArray(
         play.id,
-        db.select({ id: playParticipant.playId }).from(playParticipant).where(eq(playParticipant.playerId, filters.playerId)),
+        db
+          .select({ id: playParticipant.playId })
+          .from(playParticipant)
+          .where(eq(playParticipant.playerId, filters.playerId)),
       ),
     );
   }
@@ -116,9 +124,17 @@ export async function listPlays(filters: PlayFilters = {}) {
     conditions.push(gte(play.playedAt, new Date(`${filters.year}-01-01T00:00:00+01:00`)));
     conditions.push(lt(play.playedAt, new Date(`${filters.year + 1}-01-01T00:00:00+01:00`)));
   }
+  return and(...conditions);
+}
 
+export async function countPlays(filters: PlayFilters = {}) {
+  return db.$count(play, playConditions(filters));
+}
+
+/** Finished plays of the whole group, newest first, with game, participants and photo count. */
+export async function listPlays(filters: PlayFilters = {}) {
   return db.query.play.findMany({
-    where: and(...conditions),
+    where: playConditions(filters),
     orderBy: [desc(play.playedAt), desc(play.createdAt)],
     limit: filters.limit,
     with: {

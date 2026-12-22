@@ -28,7 +28,20 @@ export const metadata: Metadata = { title: "Statystyki · Planszownik" };
 const WARSAW = "Europe/Warsaw";
 const monthName = new Intl.DateTimeFormat("pl-PL", { month: "long", timeZone: WARSAW });
 const MONTH_LETTERS = ["S", "L", "M", "K", "M", "C", "L", "S", "W", "P", "L", "G"];
-const MONTH_NAMES = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
+const MONTH_NAMES = [
+  "styczeń",
+  "luty",
+  "marzec",
+  "kwiecień",
+  "maj",
+  "czerwiec",
+  "lipiec",
+  "sierpień",
+  "wrzesień",
+  "październik",
+  "listopad",
+  "grudzień",
+];
 const WEEKDAYS = ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"];
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -67,7 +80,12 @@ async function StatsContent({ searchParams }: { searchParams: SearchParams }) {
 
   const names = new Map(people.map((p) => [p.id, p]));
   const gameRows = top.length
-    ? await db.query.game.findMany({ where: inArray(game.id, top.map((t) => t.gameId)) })
+    ? await db.query.game.findMany({
+        where: inArray(
+          game.id,
+          top.map((t) => t.gameId),
+        ),
+      })
     : [];
   const games = new Map(gameRows.map((g) => [g.id, g]));
 
@@ -119,7 +137,7 @@ async function StatsContent({ searchParams }: { searchParams: SearchParams }) {
         />
       </header>
 
-      <nav aria-label="Okres" className="grid grid-cols-3 gap-1 rounded-2xl bg-card p-1">
+      <nav aria-label="Okres" className="grid grid-cols-3 gap-1 rounded-2xl bg-card p-1 lg:max-w-md">
         {tabs.map((t) => (
           <Link
             key={t.id}
@@ -146,7 +164,7 @@ async function StatsContent({ searchParams }: { searchParams: SearchParams }) {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2 lg:grid-cols-6 lg:gap-3">
             {kpis.map((k) => (
               <div key={k.label} className="rounded-2xl border border-border bg-card px-3 py-3">
                 <div className={cn("font-heading text-[26px] leading-none font-bold", k.className)}>{k.value}</div>
@@ -155,137 +173,148 @@ async function StatsContent({ searchParams }: { searchParams: SearchParams }) {
             ))}
           </div>
 
-          <section className="flex flex-col gap-3 rounded-[20px] border border-border bg-card p-4">
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-heading text-lg font-semibold">Rozgrywki w miesiącu</h2>
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <span className="size-2.5 rounded-sm bg-primary" aria-hidden="true" />
-                wygrane
-              </span>
-            </div>
-            <div
-              role="img"
-              aria-label={`Rozgrywki w kolejnych miesiącach (${chartLabel || "brak"})`}
-              className="grid h-[150px] grid-cols-12 items-end gap-1.5"
-            >
-              {months.map((m) => (
-                <div key={m.month} className="flex h-full flex-col justify-end gap-1.5">
-                  <div className="flex flex-1 flex-col justify-end">
-                    {m.plays > 0 && (
-                      <div
-                        className="flex flex-col justify-end overflow-hidden rounded-t-md bg-accent"
-                        style={{ height: `${(m.plays / maxMonth) * 100}%` }}
-                        title={`${m.plays} / ${m.wins} wygranych`}
-                      >
-                        <div className="bg-primary" style={{ height: `${(m.wins / m.plays) * 100}%` }} />
-                      </div>
-                    )}
+          <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-8">
+            <section className="flex flex-col gap-3 rounded-[20px] border border-border bg-card p-4">
+              <div className="flex items-baseline justify-between">
+                <h2 className="font-heading text-lg font-semibold">Rozgrywki w miesiącu</h2>
+                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className="size-2.5 rounded-sm bg-primary" aria-hidden="true" />
+                  wygrane
+                </span>
+              </div>
+              <div
+                role="img"
+                aria-label={`Rozgrywki w kolejnych miesiącach (${chartLabel || "brak"})`}
+                className="grid h-[150px] grid-cols-12 items-end gap-1.5"
+              >
+                {months.map((m) => (
+                  <div key={m.month} className="flex h-full flex-col justify-end gap-1.5">
+                    <div className="flex flex-1 flex-col justify-end">
+                      {m.plays > 0 && (
+                        <div
+                          className="flex flex-col justify-end overflow-hidden rounded-t-md bg-accent"
+                          style={{ height: `${(m.plays / maxMonth) * 100}%` }}
+                          title={`${m.plays} / ${m.wins} wygranych`}
+                        >
+                          <div className="bg-primary" style={{ height: `${(m.wins / m.plays) * 100}%` }} />
+                        </div>
+                      )}
+                    </div>
+                    <div className="text-center text-[11px] text-muted-foreground">
+                      {MONTH_LETTERS[Number(m.month.slice(5)) - 1]}
+                    </div>
                   </div>
-                  <div className="text-center text-[11px] text-muted-foreground">
-                    {MONTH_LETTERS[Number(m.month.slice(5)) - 1]}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {rivals.length > 0 && (
-            <section className="flex flex-col gap-2">
-              <h2 className="font-heading text-xl font-semibold">Bilans z rywalami</h2>
-              <table className="w-full text-[15px]">
-                <thead>
-                  <tr className="text-left text-xs text-muted-foreground">
-                    <th scope="col" className="py-2 font-medium">
-                      Rywal
-                    </th>
-                    <th scope="col" className="py-2 text-right font-medium">
-                      Wspólne
-                    </th>
-                    <th scope="col" className="py-2 text-right font-medium">
-                      {isMe ? "Ty" : subject.name} : rywal
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rivals.map((r) => {
-                    const p = names.get(r.opponentId);
-                    return (
-                      <tr key={r.opponentId} className="border-t border-secondary">
-                        <th scope="row" className="py-3 text-left font-semibold">
-                          <Link href={href({ player: r.opponentId })}>
-                            {p?.name ?? "?"}
-                            {p && !p.userId && <span className="font-normal text-muted-foreground"> (gość)</span>}
-                          </Link>
-                        </th>
-                        <td className="py-3 text-right text-muted-foreground tabular-nums">{r.shared}</td>
-                        <td className="py-3 text-right tabular-nums">
-                          <span className={cn(r.mine > r.theirs && "font-bold text-highlight")}>{r.mine}</span>
-                          {" : "}
-                          <span className={cn(r.theirs > r.mine && "font-bold text-highlight")}>{r.theirs}</span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <p className="text-xs text-muted-foreground">
-                Kto zajął wyższe miejsce we wspólnych rozgrywkach (bez gier kooperacyjnych).
-              </p>
+                ))}
+              </div>
             </section>
-          )}
 
-          <section className="flex flex-col gap-2">
-            <h2 className="font-heading text-xl font-semibold">Najczęściej grane</h2>
-            {top.map((t) => {
-              const g = games.get(t.gameId);
-              if (!g) return null;
-              const title = g.displayName ?? g.name;
-              const sub = [`${Math.round((t.wins / t.plays) * 100)}% wygranych`, t.best !== null ? `rekord ${t.best}` : null]
-                .filter(Boolean)
-                .join(" · ");
-              return (
-                <Link key={t.gameId} href={`/games/${g.id}`} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
-                  <GameCover
-                    title={title}
-                    seed={g.id}
-                    src={g.thumbnailUrl}
-                    sizes="44px"
-                    className="size-11 shrink-0 rounded-[10px]"
-                    initialsClassName="text-[15px]"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold">{title}</span>
-                    <span className="block truncate text-[13px] text-muted-foreground">{sub}</span>
-                  </span>
-                  <span className="font-heading text-xl font-bold">{t.plays}</span>
-                </Link>
-              );
-            })}
-          </section>
+            {rivals.length > 0 && (
+              <section className="flex flex-col gap-2">
+                <h2 className="font-heading text-xl font-semibold">Bilans z rywalami</h2>
+                <table className="w-full text-[15px]">
+                  <thead>
+                    <tr className="text-left text-xs text-muted-foreground">
+                      <th scope="col" className="py-2 font-medium">
+                        Rywal
+                      </th>
+                      <th scope="col" className="py-2 text-right font-medium">
+                        Wspólne
+                      </th>
+                      <th scope="col" className="py-2 text-right font-medium">
+                        {isMe ? "Ty" : subject.name} : rywal
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rivals.map((r) => {
+                      const p = names.get(r.opponentId);
+                      return (
+                        <tr key={r.opponentId} className="border-t border-secondary">
+                          <th scope="row" className="py-3 text-left font-semibold">
+                            <Link href={href({ player: r.opponentId })}>
+                              {p?.name ?? "?"}
+                              {p && !p.userId && <span className="font-normal text-muted-foreground"> (gość)</span>}
+                            </Link>
+                          </th>
+                          <td className="py-3 text-right text-muted-foreground tabular-nums">{r.shared}</td>
+                          <td className="py-3 text-right tabular-nums">
+                            <span className={cn(r.mine > r.theirs && "font-bold text-highlight")}>{r.mine}</span>
+                            {" : "}
+                            <span className={cn(r.theirs > r.mine && "font-bold text-highlight")}>{r.theirs}</span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                <p className="text-xs text-muted-foreground">
+                  Kto zajął wyższe miejsce we wspólnych rozgrywkach (bez gier kooperacyjnych).
+                </p>
+              </section>
+            )}
+          </div>
 
-          <section className="flex flex-col gap-2">
-            <h2 className="font-heading text-xl font-semibold">Kiedy gracie</h2>
-            <div
-              role="img"
-              aria-label={`Najwięcej rozgrywek: ${WEEKDAYS[busiestDay]}. ${WEEKDAYS.map((d, i) => `${d} ${weekdays[i]}`).join(", ")}`}
-              className="flex flex-col gap-1.5"
-            >
-              <div className="grid h-24 grid-cols-7 items-end gap-2">
-                {weekdays.map((count, i) => (
-                  <div
-                    key={WEEKDAYS[i]}
-                    className={cn("rounded-t-md", i === busiestDay ? "bg-primary" : "bg-accent")}
-                    style={{ height: `${Math.max(4, (count / maxDay) * 100)}%` }}
-                  />
-                ))}
+          <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-8">
+            <section className="flex flex-col gap-2">
+              <h2 className="font-heading text-xl font-semibold">Najczęściej grane</h2>
+              {top.map((t) => {
+                const g = games.get(t.gameId);
+                if (!g) return null;
+                const title = g.displayName ?? g.name;
+                const sub = [
+                  `${Math.round((t.wins / t.plays) * 100)}% wygranych`,
+                  t.best !== null ? `rekord ${t.best}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
+                  <Link
+                    key={t.gameId}
+                    href={`/games/${g.id}`}
+                    className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 hover:border-muted-foreground/50"
+                  >
+                    <GameCover
+                      title={title}
+                      seed={g.id}
+                      src={g.thumbnailUrl}
+                      sizes="44px"
+                      className="size-11 shrink-0 rounded-[10px]"
+                      initialsClassName="text-[15px]"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold">{title}</span>
+                      <span className="block truncate text-[13px] text-muted-foreground">{sub}</span>
+                    </span>
+                    <span className="font-heading text-xl font-bold">{t.plays}</span>
+                  </Link>
+                );
+              })}
+            </section>
+
+            <section className="flex flex-col gap-2">
+              <h2 className="font-heading text-xl font-semibold">Kiedy gracie</h2>
+              <div
+                role="img"
+                aria-label={`Najwięcej rozgrywek: ${WEEKDAYS[busiestDay]}. ${WEEKDAYS.map((d, i) => `${d} ${weekdays[i]}`).join(", ")}`}
+                className="flex flex-col gap-1.5"
+              >
+                <div className="grid h-24 grid-cols-7 items-end gap-2">
+                  {weekdays.map((count, i) => (
+                    <div
+                      key={WEEKDAYS[i]}
+                      className={cn("rounded-t-md", i === busiestDay ? "bg-primary" : "bg-accent")}
+                      style={{ height: `${Math.max(4, (count / maxDay) * 100)}%` }}
+                    />
+                  ))}
+                </div>
+                <div className="grid grid-cols-7 gap-2 text-center text-xs text-muted-foreground">
+                  {WEEKDAYS.map((d) => (
+                    <span key={d}>{d}</span>
+                  ))}
+                </div>
               </div>
-              <div className="grid grid-cols-7 gap-2 text-center text-xs text-muted-foreground">
-                {WEEKDAYS.map((d) => (
-                  <span key={d}>{d}</span>
-                ))}
-              </div>
-            </div>
-          </section>
+            </section>
+          </div>
         </>
       )}
     </>

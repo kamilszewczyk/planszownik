@@ -23,7 +23,12 @@ export const metadata: Metadata = { title: "Gra · Planszownik" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const dateFormatter = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Warsaw" });
+const dateFormatter = new Intl.DateTimeFormat("pl-PL", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/Warsaw",
+});
 const shortDate = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "short", timeZone: "Europe/Warsaw" });
 
 async function GameContent({ params }: { params: Promise<{ id: string }> }) {
@@ -63,7 +68,10 @@ async function GameContent({ params }: { params: Promise<{ id: string }> }) {
     .slice(-10);
   const peopleIds = [...new Set([...ranking.map((r) => r.playerId), ...(record ? [record.playerId] : [])])];
   const people = peopleIds.length
-    ? await db.query.player.findMany({ where: inArray(player.id, peopleIds), columns: { id: true, name: true, userId: true } })
+    ? await db.query.player.findMany({
+        where: inArray(player.id, peopleIds),
+        columns: { id: true, name: true, userId: true },
+      })
     : [];
   const nameOf = (playerId: string) => {
     const p = people.find((x) => x.id === playerId);
@@ -82,77 +90,94 @@ async function GameContent({ params }: { params: Promise<{ id: string }> }) {
   const totalDuration = stats.totalDuration ? Number(stats.totalDuration) : null;
 
   return (
-    <>
-      <div className="relative -mx-5 -mt-[calc(env(safe-area-inset-top)+40px)] h-[calc(env(safe-area-inset-top)+230px)] overflow-hidden bg-secondary">
-        {g.imageUrl ? (
-          <>
-            <Image src={g.imageUrl} alt="" fill priority sizes="512px" className="scale-110 object-cover opacity-50 blur-2xl" />
-            <Image
-              src={g.imageUrl}
-              alt=""
-              fill
-              priority
-              sizes="512px"
-              className="object-contain px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-4"
-            />
-          </>
-        ) : (
-          <div className={cn("flex size-full items-end p-5 font-heading text-[64px] leading-none font-bold", colorFor(g.id))}>
-            <span aria-hidden="true" className="opacity-90">
-              {initials(title)}
-            </span>
-          </div>
-        )}
-        <Link
-          href="/games"
-          aria-label="Wróć"
-          className="absolute top-[calc(env(safe-area-inset-top)+12px)] left-3 flex size-11 items-center justify-center rounded-full bg-background/60 backdrop-blur"
-        >
-          <ChevronLeft className="size-[22px]" aria-hidden="true" />
-        </Link>
-      </div>
-
-      <div className="mt-5 flex flex-col gap-[22px]">
-        <div>
-          <h1 className="font-heading text-[28px] leading-tight font-bold tracking-tight">{title}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {meta.join(" · ")}
-            {g.bggId && (
-              <>
-                {meta.length > 0 && " · "}
-                <a
-                  href={`https://boardgamegeek.com/boardgame/${g.bggId}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-highlight"
-                >
-                  BGG #{g.bggId}
-                </a>
-              </>
-            )}
-          </p>
-          <CollectionToggle gameId={g.id} owned={Boolean(owned)} />
-        </div>
-
-        <div className="flex gap-2.5">
-          <form action={startPlayAction.bind(null, g.id)} className="flex flex-1">
-            <button
-              type="submit"
-              className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl bg-primary text-[15px] font-semibold text-primary-foreground"
+    // Desktop: cover and actions in a sticky left column, statistics on the right.
+    <div className="flex flex-col lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <div className="flex flex-col lg:sticky lg:top-10">
+        <div className="relative -mx-5 -mt-[calc(env(safe-area-inset-top)+40px)] h-[calc(env(safe-area-inset-top)+230px)] overflow-hidden bg-secondary lg:m-0 lg:aspect-square lg:h-auto lg:rounded-3xl">
+          {g.imageUrl ? (
+            <>
+              <Image
+                src={g.imageUrl}
+                alt=""
+                fill
+                priority
+                sizes="512px"
+                className="scale-110 object-cover opacity-50 blur-2xl"
+              />
+              <Image
+                src={g.imageUrl}
+                alt=""
+                fill
+                priority
+                sizes="512px"
+                className="object-contain px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-4 lg:p-6"
+              />
+            </>
+          ) : (
+            <div
+              className={cn(
+                "flex size-full items-end p-5 font-heading text-[64px] leading-none font-bold",
+                colorFor(g.id),
+              )}
             >
-              <Timer className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
-              Zacznij partię
-            </button>
-          </form>
+              <span aria-hidden="true" className="opacity-90">
+                {initials(title)}
+              </span>
+            </div>
+          )}
           <Link
-            href={`/plays/new?game=${g.id}`}
-            className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl border border-border bg-card text-[15px] font-semibold"
+            href="/games"
+            aria-label="Wróć"
+            className="absolute top-[calc(env(safe-area-inset-top)+12px)] left-3 flex size-11 lg:top-3 items-center justify-center rounded-full bg-background/60 backdrop-blur"
           >
-            <Plus className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />
-            Zapisz wynik
+            <ChevronLeft className="size-[22px]" aria-hidden="true" />
           </Link>
         </div>
 
+        <div className="mt-5 flex flex-col gap-[22px]">
+          <div>
+            <h1 className="font-heading text-[28px] leading-tight font-bold tracking-tight">{title}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {meta.join(" · ")}
+              {g.bggId && (
+                <>
+                  {meta.length > 0 && " · "}
+                  <a
+                    href={`https://boardgamegeek.com/boardgame/${g.bggId}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-highlight"
+                  >
+                    BGG #{g.bggId}
+                  </a>
+                </>
+              )}
+            </p>
+            <CollectionToggle gameId={g.id} owned={Boolean(owned)} />
+          </div>
+
+          <div className="flex gap-2.5 lg:flex-col">
+            <form action={startPlayAction.bind(null, g.id)} className="flex flex-1 lg:flex-none">
+              <button
+                type="submit"
+                className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl bg-primary text-[15px] font-semibold text-primary-foreground"
+              >
+                <Timer className="size-[18px]" strokeWidth={2.2} aria-hidden="true" />
+                Zacznij partię
+              </button>
+            </form>
+            <Link
+              href={`/plays/new?game=${g.id}`}
+              className="flex h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl border border-border bg-card text-[15px] font-semibold lg:flex-none lg:hover:border-muted-foreground/50"
+            >
+              <Plus className="size-[18px]" strokeWidth={2.4} aria-hidden="true" />
+              Zapisz wynik
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-[22px] flex flex-col gap-[22px] lg:mt-0">
         <div className="grid grid-cols-2 gap-2.5">
           <StatCard
             label="Rozgrywki"
@@ -173,7 +198,13 @@ async function GameContent({ params }: { params: Promise<{ id: string }> }) {
           <StatCard
             label="Średni czas"
             value={avgDuration ? formatMinutes(avgDuration) : "–"}
-            note={totalDuration ? `łącznie ${formatMinutes(totalDuration)}` : g.playingTime ? `wg BGG ${g.playingTime} min` : ""}
+            note={
+              totalDuration
+                ? `łącznie ${formatMinutes(totalDuration)}`
+                : g.playingTime
+                  ? `wg BGG ${g.playingTime} min`
+                  : ""
+            }
           />
         </div>
 
@@ -217,7 +248,7 @@ async function GameContent({ params }: { params: Promise<{ id: string }> }) {
           </p>
         )}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -267,7 +298,17 @@ function ScoreTrend({ scores }: { scores: number[] }) {
   );
 }
 
-function StatCard({ label, value, note, highlight }: { label: string; value: string; note: string; highlight?: boolean }) {
+function StatCard({
+  label,
+  value,
+  note,
+  highlight,
+}: {
+  label: string;
+  value: string;
+  note: string;
+  highlight?: boolean;
+}) {
   return (
     <div className="rounded-2xl border border-border bg-card p-3.5">
       <div className="text-[13px] text-muted-foreground">{label}</div>

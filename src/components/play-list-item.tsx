@@ -22,7 +22,7 @@ export function PlayListItem({ play, now }: { play: PlayWithDetails; now: Date }
   ].filter(Boolean);
 
   return (
-    <Link href={`/plays/${play.id}`} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3.5">
+    <Link href={`/plays/${play.id}`} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 hover:border-muted-foreground/50">
       <div className="flex items-center gap-3">
         <GameCover
           title={title}

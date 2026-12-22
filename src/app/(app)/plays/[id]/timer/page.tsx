@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { NarrowPage } from "@/components/narrow-page";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { canEditPlay, getPlay, getPlayerForUser, listPlayerOptions, UUID_RE } from "@/lib/plays";
 import { requireApprovedUser } from "@/lib/session";
@@ -40,8 +41,10 @@ async function TimerContent({ params }: { params: Promise<{ id: string }> }) {
 
 export default function TimerPage({ params }: PageProps<"/plays/[id]/timer">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <TimerContent params={params} />
-    </Suspense>
+    <NarrowPage>
+      <Suspense fallback={<PageSkeleton />}>
+        <TimerContent params={params} />
+      </Suspense>
+    </NarrowPage>
   );
 }

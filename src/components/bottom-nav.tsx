@@ -44,7 +44,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Główna nawigacja"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-sidebar pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t lg:hidden border-border bg-sidebar pb-[env(safe-area-inset-bottom)]"
     >
       <div className="mx-auto flex h-[74px] max-w-lg items-start justify-around px-2 pt-2.5">
         {LEFT.map(renderItem)}

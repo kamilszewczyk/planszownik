@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { NarrowPage } from "@/components/narrow-page";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { UUID_RE } from "@/lib/plays";
 import { requireApprovedUser } from "@/lib/session";
@@ -33,8 +34,10 @@ async function NewPlayContent({ searchParams }: { searchParams: Promise<{ game?:
 
 export default function NewPlayPage({ searchParams }: PageProps<"/plays/new">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <NewPlayContent searchParams={searchParams} />
-    </Suspense>
+    <NarrowPage>
+      <Suspense fallback={<PageSkeleton />}>
+        <NewPlayContent searchParams={searchParams} />
+      </Suspense>
+    </NarrowPage>
   );
 }

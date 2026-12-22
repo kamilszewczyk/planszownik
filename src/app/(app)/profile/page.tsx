@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { NarrowPage } from "@/components/narrow-page";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { count, eq, isNull, sql } from "drizzle-orm";
 import { ChevronRight, ShieldCheck } from "lucide-react";
@@ -95,8 +96,10 @@ async function ProfileContent() {
 
 export default function ProfilePage() {
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <ProfileContent />
-    </Suspense>
+    <NarrowPage>
+      <Suspense fallback={<PageSkeleton />}>
+        <ProfileContent />
+      </Suspense>
+    </NarrowPage>
   );
 }

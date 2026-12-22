@@ -1,5 +1,7 @@
 import { BottomNav } from "@/components/bottom-nav";
+import { SideNav } from "@/components/side-nav";
 import { TimerBar } from "@/components/timer-bar";
+import { cn } from "@/lib/utils";
 import { findRunningPlay, getPlayerForUser } from "@/lib/plays";
 import { requireApprovedUser } from "@/lib/session";
 
@@ -13,14 +15,16 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <>
-      <div
-        className={
-          running
-            ? "mx-auto flex w-full max-w-lg flex-1 flex-col px-5 pt-[calc(env(safe-area-inset-top)+40px)] pb-[calc(env(safe-area-inset-bottom)+176px)]"
-            : "mx-auto flex w-full max-w-lg flex-1 flex-col px-5 pt-[calc(env(safe-area-inset-top)+40px)] pb-[calc(env(safe-area-inset-bottom)+108px)]"
-        }
-      >
-        {children}
+      <SideNav isAdmin={user.role === "admin"} />
+      <div className="flex flex-1 flex-col lg:pl-60">
+        <div
+          className={cn(
+            "mx-auto flex w-full max-w-lg flex-1 flex-col px-5 pt-[calc(env(safe-area-inset-top)+40px)] lg:max-w-6xl lg:px-10 lg:pt-10 lg:pb-16",
+            running ? "pb-[calc(env(safe-area-inset-bottom)+176px)]" : "pb-[calc(env(safe-area-inset-bottom)+108px)]",
+          )}
+        >
+          {children}
+        </div>
       </div>
       {running && (
         <TimerBar

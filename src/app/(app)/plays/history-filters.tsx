@@ -34,7 +34,7 @@ export function HistoryFilters({
     );
 
   return (
-    <div className={cn("grid grid-cols-[1fr_1fr_auto] gap-2 transition-opacity", pending && "opacity-60")}>
+    <div className={cn("grid grid-cols-[1fr_1fr_auto] gap-2 transition-opacity lg:max-w-2xl", pending && "opacity-60")}>
       <label className="contents">
         <span className="sr-only">Gra</span>
         <select value={value.game} onChange={(e) => update("game", e.target.value)} className={selectClass(!!value.game)}>

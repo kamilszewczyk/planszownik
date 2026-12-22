@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { NarrowPage } from "@/components/narrow-page";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { toDayKey } from "@/lib/format";
 import { canEditPlay, elapsedSeconds, getPlay, UUID_RE } from "@/lib/plays";
@@ -46,8 +47,10 @@ async function EditPlayContent({ params }: { params: Promise<{ id: string }> }) 
 
 export default function EditPlayPage({ params }: PageProps<"/plays/[id]/edit">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <EditPlayContent params={params} />
-    </Suspense>
+    <NarrowPage>
+      <Suspense fallback={<PageSkeleton />}>
+        <EditPlayContent params={params} />
+      </Suspense>
+    </NarrowPage>
   );
 }

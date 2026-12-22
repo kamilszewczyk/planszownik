@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Gra spoza BGG · Planszownik" };
 
 export default function ManualGamePage() {
   return (
-    <div className="flex flex-1 flex-col gap-[18px]">
+    <div className="flex flex-1 flex-col gap-[18px] lg:mx-auto lg:w-full lg:max-w-xl">
       <BackHeader href="/games/add" title="Gra spoza BGG" />
       <ManualGameForm />
     </div>

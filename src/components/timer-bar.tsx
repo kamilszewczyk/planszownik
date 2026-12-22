@@ -15,7 +15,7 @@ export type RunningPlay = {
   pausedSeconds: number;
 };
 
-/** "Trwa partia" bar above the bottom navigation. */
+/** "Trwa partia" bar above the bottom navigation (bottom-right card on desktop). */
 export function TimerBar({ play }: { play: RunningPlay }) {
   const pathname = usePathname();
   const elapsed = useElapsed(play.startedAt, play.pausedAt, play.pausedSeconds);
@@ -24,7 +24,7 @@ export function TimerBar({ play }: { play: RunningPlay }) {
   return (
     <Link
       href={`/plays/${play.id}/timer`}
-      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-40 mx-auto flex max-w-[488px] items-center gap-3 rounded-2xl border border-primary bg-win-surface p-2.5 shadow-lg"
+      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-40 mx-auto flex max-w-[488px] items-center gap-3 rounded-2xl border border-primary bg-win-surface p-2.5 shadow-lg lg:right-8 lg:bottom-8 lg:left-auto lg:w-[360px]"
     >
       <GameCover
         title={play.title}

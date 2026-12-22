@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Avatar } from "@/components/avatar";
 import { GameCover } from "@/components/game-cover";
+import { NarrowPage } from "@/components/narrow-page";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { db } from "@/db";
 import { formatDuration } from "@/lib/format";
@@ -151,8 +152,10 @@ async function PlayContent({ params }: { params: Promise<{ id: string }> }) {
 
 export default function PlayPage({ params }: PageProps<"/plays/[id]">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <PlayContent params={params} />
-    </Suspense>
+    <NarrowPage>
+      <Suspense fallback={<PageSkeleton />}>
+        <PlayContent params={params} />
+      </Suspense>
+    </NarrowPage>
   );
 }
