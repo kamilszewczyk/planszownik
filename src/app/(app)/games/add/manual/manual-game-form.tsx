@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ScoringType } from "@/db/schema";
@@ -16,7 +17,7 @@ const SCORING: { value: ScoringType; label: string }[] = [
   { value: "cooperative", label: "Kooperacja" },
 ];
 
-export function ManualGameForm() {
+function ManualGameFormInner() {
   const [state, formAction, pending] = useActionState<ManualGameState, FormData>(createManualGameAction, {});
   const values = state.values ?? {};
   const [scoring, setScoring] = useState<ScoringType>((values.scoringType as ScoringType) ?? "points");
@@ -109,4 +110,10 @@ export function ManualGameForm() {
       </Button>
     </form>
   );
+}
+
+/** Fresh form on every new visit (Next.js keeps visited pages mounted). */
+export function ManualGameForm() {
+  const { bfcacheId } = useRouter();
+  return <ManualGameFormInner key={bfcacheId} />;
 }

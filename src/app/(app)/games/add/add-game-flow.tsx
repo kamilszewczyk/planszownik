@@ -45,7 +45,7 @@ function useGameSearch(key: string | null, delay: number) {
   return { data: current?.data ?? null, failed: current?.failed ?? false, loading: key !== null && !current };
 }
 
-export function AddGameFlow() {
+function AddGameFlowInner() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Selected | null>(null);
 
@@ -423,4 +423,10 @@ function PreviewCard({ preview }: { preview: BggPreview }) {
       </Button>
     </>
   );
+}
+
+/** Fresh search on every new visit (Next.js keeps visited pages mounted). */
+export function AddGameFlow() {
+  const { bfcacheId } = useRouter();
+  return <AddGameFlowInner key={bfcacheId} />;
 }

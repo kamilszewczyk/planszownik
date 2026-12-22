@@ -47,7 +47,7 @@ const SCORING: { value: ScoringType; label: string }[] = [
 
 const SUGGESTIONS = 5;
 
-export function PlayForm({
+function PlayFormInner({
   games,
   players,
   myPlayerId,
@@ -485,4 +485,15 @@ export function PlayForm({
       </Button>
     </div>
   );
+}
+
+type PlayFormProps = Parameters<typeof PlayFormInner>[0];
+
+/**
+ * Next.js keeps visited pages mounted (React Activity), which would bring back the previous
+ * play's data. Start fresh on every new navigation; back/forward still restores a draft.
+ */
+export function PlayForm(props: PlayFormProps) {
+  const { bfcacheId } = useRouter();
+  return <PlayFormInner key={`${bfcacheId}:${props.initial.playId ?? ""}:${props.initial.gameId ?? ""}`} {...props} />;
 }
