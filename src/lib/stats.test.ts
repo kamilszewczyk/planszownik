@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   chartMonths,
+  dustyShelf,
   filterByPeriod,
   headToHead,
   hIndex,
   leaderboard,
   longestWinStreak,
   monthlyCounts,
+  newGames,
+  nightSummary,
+  playerRecords,
   recordScore,
+  scoreAverages,
   type StatPlay,
   summarize,
   topGames,
@@ -148,5 +153,69 @@ describe("game page helpers", () => {
   it("finds the record score", () => {
     expect(recordScore(brass)).toMatchObject({ playerId: ME, score: 172 });
     expect(recordScore([])).toBeNull();
+  });
+});
+
+describe("newGames", () => {
+  it("lists games first played by the player within the period", () => {
+    const march = plays.filter((p) => p.playedAt.toISOString().startsWith("2026-03"));
+    expect(newGames(plays, march, ME).map((g) => g.gameId)).toEqual(["azul"]);
+  });
+  it("ignores games known from before the period", () => {
+    const feb = plays.filter((p) => p.playedAt.toISOString().startsWith("2026-02"));
+    expect(newGames(plays, feb, ME)).toEqual([]);
+  });
+});
+
+describe("dustyShelf", () => {
+  it("returns never played and long unplayed owned games", () => {
+    const now = new Date("2026-10-01T12:00:00Z");
+    const result = dustyShelf(["brass", "azul", "catan"], plays, ME, now);
+    expect(result.map((g) => g.gameId)).toEqual(["catan", "brass", "azul"]);
+    expect(result[0].lastPlayedAt).toBeNull();
+  });
+  it("skips games played recently", () => {
+    const now = new Date("2026-03-10T12:00:00Z");
+    expect(dustyShelf(["brass", "azul"], plays, ME, now)).toEqual([]);
+  });
+});
+
+describe("nightSummary", () => {
+  it("counts nights and plays per night", () => {
+    const withNights = [
+      playOf("2026-05-01T18:00:00Z", "a", [[ME, null, true]], { nightId: "n1" }),
+      playOf("2026-05-01T19:00:00Z", "b", [[ME, null, true]], { nightId: "n1" }),
+      playOf("2026-05-01T20:00:00Z", "c", [[ME, null, true]], { nightId: "n1" }),
+      playOf("2026-05-08T18:00:00Z", "a", [[ME, null, true]], { nightId: "n2" }),
+      playOf("2026-05-08T19:00:00Z", "a", [[ME, null, true]], { nightId: "n2" }),
+      playOf("2026-05-09T19:00:00Z", "a", [[ME, null, true]]),
+    ];
+    expect(nightSummary(withNights)).toEqual({ nights: 2, playsPerNight: 2.5 });
+    expect(nightSummary([])).toEqual({ nights: 0, playsPerNight: null });
+  });
+});
+
+describe("playerRecords", () => {
+  it("finds the longest play, busiest day and best score", () => {
+    const records = playerRecords(
+      [
+        ...plays,
+        playOf("2026-03-02T20:00:00Z", "azul", [[ME, 90, true]], { durationMin: 200 }),
+      ],
+      ME,
+    );
+    expect(records.longest).toMatchObject({ gameId: "azul", minutes: 200 });
+    expect(records.busiestDay).toEqual({ day: "2026-03-02", plays: 2 });
+    expect(records.bestScore).toMatchObject({ gameId: "brass", score: 172 });
+  });
+});
+
+describe("scoreAverages", () => {
+  it("averages winning scores and all scores", () => {
+    const sample = [
+      playOf("2026-01-01T18:00:00Z", "g", [[ME, 100, true], [ANN, 50, false]]),
+      playOf("2026-01-02T18:00:00Z", "g", [[ME, 60, false], [ANN, 80, true]]),
+    ];
+    expect(scoreAverages(sample)).toEqual({ winner: 90, everyone: 73 });
   });
 });

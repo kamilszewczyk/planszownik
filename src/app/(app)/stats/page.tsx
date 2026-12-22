@@ -1,26 +1,31 @@
-import { inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { GameCover } from "@/components/game-cover";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { db } from "@/db";
-import { game, player, playParticipant, user } from "@/db/schema";
+import { collectionItem, game, player, playParticipant, user } from "@/db/schema";
 import { plural, toDayKey } from "@/lib/format";
 import { getPlayerForUser, UUID_RE } from "@/lib/plays";
 import { requireApprovedUser } from "@/lib/session";
 import {
   chartMonths,
+  dustyShelf,
   filterByPeriod,
   headToHead,
   monthlyCounts,
+  newGames,
+  nightSummary,
   type Period,
+  playerRecords,
   summarize,
   topGames,
   weekdayCounts,
 } from "@/lib/stats";
 import { loadStatPlays } from "@/lib/stats-data";
 import { cn } from "@/lib/utils";
+import { MoreStats } from "./more-stats";
 import { PlayerSelect } from "./player-select";
 
 export const metadata: Metadata = { title: "Statystyki · Planszownik" };
@@ -43,6 +48,9 @@ const MONTH_NAMES = [
   "grudzień",
 ];
 const WEEKDAYS = ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"];
+
+// Games listed under "Nowe gry" and "Kurz na półce".
+const SHOWN = 6;
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -77,16 +85,31 @@ async function StatsContent({ searchParams }: { searchParams: SearchParams }) {
   const rivals = headToHead(plays, subject.id).slice(0, 8);
   const top = topGames(plays, subject.id).slice(0, 5);
   const weekdays = weekdayCounts(plays);
-
-  const names = new Map(people.map((p) => [p.id, p]));
-  const gameRows = top.length
-    ? await db.query.game.findMany({
-        where: inArray(
-          game.id,
-          top.map((t) => t.gameId),
-        ),
+  const fresh = period === "all" ? [] : newGames(all, plays, subject.id);
+  const owned = subject.userId
+    ? await db.query.collectionItem.findMany({
+        where: and(eq(collectionItem.userId, subject.userId), eq(collectionItem.status, "owned")),
+        columns: { gameId: true },
       })
     : [];
+  const shelf = dustyShelf(
+    owned.map((o) => o.gameId),
+    all,
+    subject.id,
+    now,
+  );
+  const records = playerRecords(plays, subject.id);
+
+  const names = new Map(people.map((p) => [p.id, p]));
+  const gameIds = [
+    ...new Set([
+      ...top.map((t) => t.gameId),
+      ...fresh.slice(0, SHOWN).map((g) => g.gameId),
+      ...shelf.slice(0, SHOWN).map((g) => g.gameId),
+      ...[records.longest?.gameId, records.bestScore?.gameId].filter((id): id is string => Boolean(id)),
+    ]),
+  ];
+  const gameRows = gameIds.length ? await db.query.game.findMany({ where: inArray(game.id, gameIds) }) : [];
   const games = new Map(gameRows.map((g) => [g.id, g]));
 
   const hours = Math.round(summary.minutes / 60);
@@ -315,6 +338,16 @@ async function StatsContent({ searchParams }: { searchParams: SearchParams }) {
               </div>
             </section>
           </div>
+
+          <MoreStats
+            period={period}
+            nights={nightSummary(plays)}
+            records={records}
+            fresh={fresh}
+            shelf={shelf}
+            games={games}
+            showShelf={Boolean(subject.userId)}
+          />
         </>
       )}
     </>

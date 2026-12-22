@@ -18,7 +18,7 @@ export async function loadStatPlays(filter: { playerId?: string; gameId?: string
   }
   const rows = await db.query.play.findMany({
     where: and(...conditions),
-    columns: { id: true, gameId: true, playedAt: true, durationMin: true, scoringType: true },
+    columns: { id: true, gameId: true, playedAt: true, durationMin: true, scoringType: true, nightId: true },
     with: { participants: { columns: { playerId: true, isWinner: true, position: true, score: true } } },
   });
   return rows;

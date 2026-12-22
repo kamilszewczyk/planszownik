@@ -12,7 +12,7 @@ import { collectionItem, game, play, player } from "@/db/schema";
 import { formatMinutes, formatPlayers, plural } from "@/lib/format";
 import { gameTitle } from "@/lib/games";
 import { getPlayerForUser } from "@/lib/plays";
-import { leaderboard, recordScore } from "@/lib/stats";
+import { leaderboard, recordScore, scoreAverages } from "@/lib/stats";
 import { loadStatPlays } from "@/lib/stats-data";
 import { requireApprovedUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -57,6 +57,7 @@ async function GameContent({ params }: { params: Promise<{ id: string }> }) {
   const [me, gamePlays] = await Promise.all([getPlayerForUser(user.id), loadStatPlays({ gameId: id })]);
   const ranking = leaderboard(gamePlays.filter((p) => p.scoringType !== "cooperative")).slice(0, 6);
   const record = recordScore(gamePlays);
+  const averages = scoreAverages(gamePlays);
   const mine = gamePlays.filter((p) => p.participants.some((pp) => pp.playerId === me.id));
   const myWins = mine.filter((p) => p.participants.find((pp) => pp.playerId === me.id)!.isWinner).length;
   const myScores = mine
@@ -206,6 +207,12 @@ async function GameContent({ params }: { params: Promise<{ id: string }> }) {
                   : ""
             }
           />
+          {averages.winner !== null && (
+            <>
+              <StatCard label="Średni wynik zwycięzcy" value={String(averages.winner)} note="tyle zwykle wygrywa" />
+              <StatCard label="Średni wynik" value={String(averages.everyone ?? "–")} note="wszystkich graczy" />
+            </>
+          )}
         </div>
 
         {ranking.length > 0 && (
