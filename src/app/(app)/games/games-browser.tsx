@@ -1,0 +1,117 @@
+"use client";
+
+import { Search } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { GameCover } from "@/components/game-cover";
+import type { GameListItem } from "@/lib/games";
+import { cn } from "@/lib/utils";
+
+type Tab = "collection" | "catalog";
+
+function normalize(text: string) {
+  return text.toLocaleLowerCase("pl").replace(/ł/g, "l").normalize("NFKD").replace(/\p{Diacritic}/gu, "");
+}
+
+export function GamesBrowser({ games }: { games: GameListItem[] }) {
+  const owned = games.filter((g) => g.inCollection);
+  const [tab, setTab] = useState<Tab>(owned.length > 0 ? "collection" : "catalog");
+  const [query, setQuery] = useState("");
+
+  const source = tab === "collection" ? owned : games;
+  const q = normalize(query.trim());
+  const visible = q
+    ? source.filter((g) => normalize(`${g.displayName ?? ""} ${g.name}`).includes(q))
+    : source;
+
+  const tabs: { id: Tab; label: string; count: number }[] = [
+    { id: "collection", label: "Moja kolekcja", count: owned.length },
+    { id: "catalog", label: "Katalog grupy", count: games.length },
+  ];
+
+  return (
+    <>
+      <label className="flex h-12 items-center gap-2.5 rounded-2xl border border-border bg-card px-3.5">
+        <Search className="size-[18px] text-muted-foreground" aria-hidden="true" />
+        <span className="sr-only">Szukaj w grach</span>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={tab === "collection" ? "Szukaj w kolekcji" : "Szukaj w katalogu"}
+          className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+        />
+      </label>
+
+      <div role="tablist" aria-label="Zakres" className="grid grid-cols-2 gap-1 rounded-2xl bg-card p-1">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => setTab(t.id)}
+            className={cn(
+              "h-10 rounded-[10px] text-sm",
+              tab === t.id ? "bg-accent font-semibold text-foreground" : "font-medium text-muted-foreground",
+            )}
+          >
+            {t.label} · {t.count}
+          </button>
+        ))}
+      </div>
+
+      {visible.length === 0 ? (
+        <EmptyState tab={tab} filtered={q.length > 0} />
+      ) : (
+        <ul className="mt-1 grid grid-cols-3 gap-x-3 gap-y-4">
+          {visible.map((g) => {
+            const title = g.displayName ?? g.name;
+            return (
+              <li key={g.id}>
+                <Link href={`/games/${g.id}`} className="flex flex-col gap-1.5">
+                  <div className="relative">
+                    <GameCover
+                      title={title}
+                      seed={g.id}
+                      src={g.imageUrl}
+                      sizes="(max-width: 512px) 33vw, 160px"
+                      className="aspect-square rounded-2xl bg-card"
+                      initialsClassName="text-[22px]"
+                    />
+                    {g.playCount > 0 && (
+                      <span className="absolute top-2 right-2 rounded-full bg-background/80 px-1.5 py-0.5 text-[11px] font-semibold">
+                        {g.playCount}×
+                      </span>
+                    )}
+                  </div>
+                  <span className="line-clamp-2 text-[13px] leading-tight font-semibold">{title}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function EmptyState({ tab, filtered }: { tab: Tab; filtered: boolean }) {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-10 text-center">
+      <p className="font-semibold">
+        {filtered ? "Nic nie pasuje do wyszukiwania" : tab === "collection" ? "Twoja kolekcja jest pusta" : "Katalog jest pusty"}
+      </p>
+      {!filtered && (
+        <p className="text-sm text-muted-foreground">
+          Dodaj pierwszą grę: wyszukaj ją po nazwie albo wklej link z BoardGameGeek.
+        </p>
+      )}
+      {!filtered && (
+        <Link href="/games/add" className="mt-1 text-sm font-semibold text-highlight">
+          Dodaj grę
+        </Link>
+      )}
+    </div>
+  );
+}
