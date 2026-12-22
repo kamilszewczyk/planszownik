@@ -128,7 +128,7 @@ function GameList({
       {items.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border px-4 py-4 text-sm text-muted-foreground">{empty}</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-2">
+        <ul className="grid gap-2 sm:grid-cols-2">
           {items.slice(0, 6).map((item) => {
             const g = games.get(item.id);
             if (!g) return null;

@@ -9,20 +9,24 @@ import { GameCover } from "@/components/game-cover";
 import type { GameListItem } from "@/lib/games";
 import { cn } from "@/lib/utils";
 
-type Tab = "collection" | "catalog";
+type Tab = "collection" | "catalog" | "dusty";
 
-export function GamesBrowser({ games }: { games: GameListItem[] }) {
+export function GamesBrowser({ games, dustyIds }: { games: GameListItem[]; dustyIds: string[] }) {
   const owned = games.filter((g) => g.inCollection);
+  const byId = new Map(games.map((g) => [g.id, g]));
+  // Never played first, then the longest forgotten.
+  const dusty = dustyIds.flatMap((id) => byId.get(id) ?? []);
   const [tab, setTab] = useState<Tab>(owned.length > 0 ? "collection" : "catalog");
   const [query, setQuery] = useState("");
 
-  const source = tab === "collection" ? owned : games;
+  const source = tab === "collection" ? owned : tab === "dusty" ? dusty : games;
   const q = normalizeText(query.trim());
   const visible = q ? source.filter((g) => normalizeText(`${g.displayName ?? ""} ${g.name}`).includes(q)) : source;
 
-  const tabs: { id: Tab; label: string; count: number }[] = [
-    { id: "collection", label: "Moja kolekcja", count: owned.length },
-    { id: "catalog", label: "Katalog grupy", count: games.length },
+  const tabs: { id: Tab; label: string; count: number; title: string }[] = [
+    { id: "collection", label: "Kolekcja", count: owned.length, title: "Moja kolekcja" },
+    { id: "catalog", label: "Katalog", count: games.length, title: "Katalog grupy" },
+    { id: "dusty", label: "Kurz", count: dusty.length, title: "Kurz na półce" },
   ];
 
   return (
@@ -35,18 +39,20 @@ export function GamesBrowser({ games }: { games: GameListItem[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={tab === "collection" ? "Szukaj w kolekcji" : "Szukaj w katalogu"}
+            placeholder={tab === "catalog" ? "Szukaj w katalogu" : "Szukaj w kolekcji"}
             className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
         </label>
 
-        <div role="tablist" aria-label="Zakres" className="grid grid-cols-2 gap-1 rounded-2xl bg-card p-1">
+        <div role="tablist" aria-label="Zakres" className="grid grid-cols-3 gap-1 rounded-2xl bg-card p-1">
           {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
               role="tab"
               aria-selected={tab === t.id}
+              aria-label={`${t.title}: ${t.count}`}
+              title={t.title}
               onClick={() => setTab(t.id)}
               className={cn(
                 "h-10 rounded-[10px] text-sm",
@@ -58,6 +64,12 @@ export function GamesBrowser({ games }: { games: GameListItem[] }) {
           ))}
         </div>
       </div>
+
+      {tab === "dusty" && dusty.length > 0 && (
+        <p className="-mt-1 text-sm text-muted-foreground">
+          Gry z twojej kolekcji nieruszane od pół roku albo jeszcze niegrane. Najdłużej czekające na początku.
+        </p>
+      )}
 
       {visible.length === 0 ? (
         <EmptyState tab={tab} filtered={q.length > 0} />
@@ -100,16 +112,21 @@ function EmptyState({ tab, filtered }: { tab: Tab; filtered: boolean }) {
       <p className="font-semibold">
         {filtered
           ? "Nic nie pasuje do wyszukiwania"
-          : tab === "collection"
-            ? "Twoja kolekcja jest pusta"
-            : "Katalog jest pusty"}
+          : tab === "dusty"
+            ? "Na półce nie ma kurzu"
+            : tab === "collection"
+              ? "Twoja kolekcja jest pusta"
+              : "Katalog jest pusty"}
       </p>
-      {!filtered && (
+      {!filtered && tab === "dusty" && (
+        <p className="text-sm text-muted-foreground">Wszystkie gry z kolekcji były grane w ostatnich 6 miesiącach.</p>
+      )}
+      {!filtered && tab !== "dusty" && (
         <p className="text-sm text-muted-foreground">
           Dodaj pierwszą grę: wyszukaj ją po nazwie albo wklej link z BoardGameGeek.
         </p>
       )}
-      {!filtered && (
+      {!filtered && tab !== "dusty" && (
         <Link href="/games/add" className="mt-1 text-sm font-semibold text-highlight">
           Dodaj grę
         </Link>

@@ -14,7 +14,7 @@ export function DetachNightButton({ playId }: { playId: string }) {
       }}
       className="shrink-0 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-60"
     >
-      Odłącz
+      Odłącz od wieczoru
     </button>
   );
 }

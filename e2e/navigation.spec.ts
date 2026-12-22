@@ -28,3 +28,12 @@ test("profile lists guests and game tiles show play counts", async ({ page }) =>
   await page.goto("/games");
   await expect(page.getByRole("link", { name: /Carcassonne/ })).toContainText("×");
 });
+
+test("the dusty shelf tab lists owned games not played for half a year", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/games");
+  await page.getByRole("tab", { name: /Kurz na półce/ }).click();
+  // Seeded: Dune: Imperium and Scythe are owned but never played.
+  await expect(page.getByRole("link", { name: "Dune: Imperium" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Carcassonne" })).toBeHidden();
+});

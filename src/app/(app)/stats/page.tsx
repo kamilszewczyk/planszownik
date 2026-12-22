@@ -83,6 +83,12 @@ async function StatsContent({ searchParams }: { searchParams: SearchParams }) {
   const plays = filterByPeriod(all, period, now);
   const summary = summarize(plays, subject.id);
   const months = monthlyCounts(all, subject.id, chartMonths(period, now));
+  // First plays of a game per month, shown as dots under the bars.
+  const newPerMonth = new Map<string, number>();
+  for (const g of newGames(all, all, subject.id)) {
+    const month = toDayKey(g.firstPlayedAt).slice(0, 7);
+    newPerMonth.set(month, (newPerMonth.get(month) ?? 0) + 1);
+  }
   const rivals = headToHead(plays, subject.id).slice(0, 8);
   const top = topGames(plays, subject.id).slice(0, 5);
   const weekdays = weekdayCounts(plays);
@@ -142,7 +148,10 @@ async function StatsContent({ searchParams }: { searchParams: SearchParams }) {
   const busiestDay = weekdays.indexOf(Math.max(...weekdays));
   const chartLabel = months
     .filter((m) => m.plays > 0)
-    .map((m) => `${MONTH_NAMES[Number(m.month.slice(5)) - 1]}: ${m.plays}`)
+    .map((m) => {
+      const fresh = newPerMonth.get(m.month);
+      return `${MONTH_NAMES[Number(m.month.slice(5)) - 1]}: ${m.plays}${fresh ? `, nowe gry ${fresh}` : ""}`;
+    })
     .join(", ");
 
   return (
@@ -199,17 +208,23 @@ async function StatsContent({ searchParams }: { searchParams: SearchParams }) {
 
           <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-8">
             <section className="flex flex-col gap-3 rounded-[20px] border border-border bg-card p-4">
-              <div className="flex items-baseline justify-between">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <h2 className="font-heading text-lg font-semibold">Rozgrywki w miesiącu</h2>
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="size-2.5 rounded-sm bg-primary" aria-hidden="true" />
-                  wygrane
+                <span className="flex items-center gap-3 text-xs whitespace-nowrap text-muted-foreground">
+                  <span className="flex items-center gap-1.5">
+                    <span className="size-2.5 rounded-sm bg-primary" aria-hidden="true" />
+                    wygrane
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="size-2.5 rounded-full bg-chart-2" aria-hidden="true" />
+                    nowe gry
+                  </span>
                 </span>
               </div>
               <div
                 role="img"
                 aria-label={`Rozgrywki w kolejnych miesiącach (${chartLabel || "brak"})`}
-                className="grid h-[150px] grid-cols-12 items-end gap-1.5"
+                className="grid h-[170px] grid-cols-12 items-end gap-1.5"
               >
                 {months.map((m) => (
                   <div key={m.month} className="flex h-full flex-col justify-end gap-1.5">
@@ -226,6 +241,16 @@ async function StatsContent({ searchParams }: { searchParams: SearchParams }) {
                     </div>
                     <div className="text-center text-[11px] text-muted-foreground">
                       {MONTH_LETTERS[Number(m.month.slice(5)) - 1]}
+                    </div>
+                    <div className="flex h-4 justify-center">
+                      {(newPerMonth.get(m.month) ?? 0) > 0 && (
+                        <span
+                          className="flex size-4 items-center justify-center rounded-full bg-chart-2 text-[10px] font-bold text-background"
+                          title={`Nowe gry: ${newPerMonth.get(m.month)}`}
+                        >
+                          {newPerMonth.get(m.month)}
+                        </span>
+                      )}
                     </div>
                   </div>
                 ))}

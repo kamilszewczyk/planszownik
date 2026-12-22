@@ -12,6 +12,7 @@ import { getNight } from "@/lib/nights";
 import { canEditPlay, UUID_RE } from "@/lib/plays";
 import { requireApprovedUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { DetachNightButton } from "../../plays/[id]/detach-night-button";
 import { NightEditor } from "./night-editor";
 
 export const metadata: Metadata = { title: "Wieczór gier · Planszownik" };
@@ -129,7 +130,14 @@ async function NightContent({ params }: { params: Promise<{ id: string }> }) {
           <section className="flex flex-col gap-2.5">
             <h2 className="font-heading text-xl font-semibold">Partie</h2>
             {plays.map((p) => (
-              <PlayListItem key={p.id} play={p} now={now} />
+              <div key={p.id} className="flex flex-col gap-1">
+                <PlayListItem play={p} now={now} />
+                {canEditPlay({ createdById: p.createdById, participants: p.participants }, user.id) && (
+                  <div className="flex justify-end px-1">
+                    <DetachNightButton playId={p.id} />
+                  </div>
+                )}
+              </div>
             ))}
           </section>
 
