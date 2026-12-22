@@ -131,7 +131,7 @@ export function TimerView({
               type="button"
               aria-expanded={adding}
               onClick={() => setAdding((v) => !v)}
-              className="flex h-9 items-center gap-1 rounded-full border border-dashed border-[#5A4B3C] px-3 text-sm font-semibold text-highlight"
+              className="flex h-9 items-center gap-1 rounded-full border border-dashed border-muted-foreground/50 px-3 text-sm font-semibold text-highlight"
             >
               <Plus className="size-4" aria-hidden="true" />
               Dodaj

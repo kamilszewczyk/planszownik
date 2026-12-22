@@ -116,9 +116,9 @@ function AddGameFlowInner() {
 
       <Link
         href="/games/add/manual"
-        className="mt-auto flex items-center gap-3 rounded-2xl border border-dashed border-[#5A4B3C] p-4"
+        className="mt-auto flex items-center gap-3 rounded-2xl border border-dashed border-muted-foreground/50 p-4"
       >
-        <PenLine className="size-[22px] text-primary" strokeWidth={1.8} aria-hidden="true" />
+        <PenLine className="size-[22px] text-highlight" strokeWidth={1.8} aria-hidden="true" />
         <span className="flex-1">
           <span className="block text-[15px] font-semibold">Nie ma w BGG? Dodaj ręcznie</span>
           <span className="mt-0.5 block text-[13px] text-muted-foreground">
@@ -312,7 +312,7 @@ function AddButton({ pending, label, onClick }: { pending: boolean; label: strin
       aria-label={label}
       disabled={pending}
       onClick={onClick}
-      className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary text-primary disabled:opacity-60"
+      className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary text-highlight disabled:opacity-60"
     >
       {pending ? (
         <Loader2 className="size-5 animate-spin" aria-hidden="true" />

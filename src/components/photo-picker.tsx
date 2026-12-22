@@ -43,7 +43,7 @@ export function PhotoPicker({
           <button
             type="button"
             onClick={() => input.current?.click()}
-            className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#5A4B3C] bg-card text-xs font-medium text-primary"
+            className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-muted-foreground/50 bg-card text-xs font-medium text-highlight"
           >
             <Camera className="size-7" strokeWidth={1.8} aria-hidden="true" />
             Dodaj zdjęcie

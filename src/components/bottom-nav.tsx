@@ -32,7 +32,7 @@ export function BottomNav() {
         aria-current={active ? "page" : undefined}
         className={cn(
           "flex min-h-12 w-16 flex-col items-center gap-1 text-[11px] font-semibold",
-          active ? "text-primary" : "text-muted-foreground",
+          active ? "text-highlight" : "text-muted-foreground",
         )}
       >
         <Icon className="size-6" strokeWidth={1.8} aria-hidden="true" />

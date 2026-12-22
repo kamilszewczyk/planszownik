@@ -390,7 +390,7 @@ function PlayFormInner({
           <button
             type="button"
             onClick={() => setGuestName("")}
-            className="flex h-10 items-center gap-1.5 rounded-full border border-dashed border-[#5A4B3C] px-3.5 text-sm font-semibold text-highlight"
+            className="flex h-10 items-center gap-1.5 rounded-full border border-dashed border-muted-foreground/50 px-3.5 text-sm font-semibold text-highlight"
           >
             <UserPlus className="size-4" aria-hidden="true" />
             Nowy gość

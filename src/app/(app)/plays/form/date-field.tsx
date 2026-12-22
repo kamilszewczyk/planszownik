@@ -31,7 +31,7 @@ export function DateField({ value, today, onChange }: { value: string; today: st
           onClick={() => input.current?.showPicker?.()}
           className="flex h-[58px] w-full items-center gap-2.5 rounded-2xl border border-border bg-card px-3.5 text-left text-base font-semibold"
         >
-          <CalendarDays className="size-5 text-primary" aria-hidden="true" />
+          <CalendarDays className="size-5 text-highlight" aria-hidden="true" />
           {describe(value, today)}
         </button>
         {/* Invisible native input on top keeps the calendar accessible and tappable on every phone. */}

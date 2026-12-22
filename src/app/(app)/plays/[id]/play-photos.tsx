@@ -63,7 +63,7 @@ export function PlayPhotos({ playId, photoIds, editable }: { playId: string; pho
           type="button"
           disabled={uploading}
           onClick={() => input.current?.click()}
-          className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-dashed border-[#5A4B3C] text-sm font-semibold text-primary disabled:opacity-60"
+          className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-dashed border-muted-foreground/50 text-sm font-semibold text-highlight disabled:opacity-60"
         >
           {uploading ? (
             <Loader2 className="size-5 animate-spin" aria-hidden="true" />

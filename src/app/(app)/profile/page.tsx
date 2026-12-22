@@ -10,6 +10,8 @@ import { db } from "@/db";
 import { playParticipant, player, user } from "@/db/schema";
 import { requireApprovedUser } from "@/lib/session";
 import { GuestsSection } from "./guests-section";
+import { InstallApp } from "./install-app";
+import { ThemeSwitch } from "./theme-switch";
 
 export const metadata: Metadata = { title: "Profil · Planszownik" };
 
@@ -83,6 +85,8 @@ async function ProfileContent() {
 
       <section className="flex flex-col gap-2.5">
         <h2 className="font-heading text-xl font-semibold">Ustawienia</h2>
+        <ThemeSwitch />
+        <InstallApp />
         <SignOutButton />
       </section>
     </div>
