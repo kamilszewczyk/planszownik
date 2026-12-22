@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { NarrowPage } from "@/components/narrow-page";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { count, eq, isNull, sql } from "drizzle-orm";
-import { ChevronRight, ShieldCheck } from "lucide-react";
+import { ChevronRight, Download, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
@@ -11,6 +11,9 @@ import { db } from "@/db";
 import { playParticipant, player, user } from "@/db/schema";
 import { requireApprovedUser } from "@/lib/session";
 import { GuestsSection } from "./guests-section";
+
+const exportLink =
+  "flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card text-sm font-semibold hover:border-muted-foreground/50";
 import { InstallApp } from "./install-app";
 import { ThemeSwitch } from "./theme-switch";
 
@@ -83,6 +86,22 @@ async function ProfileContent() {
       )}
 
       <GuestsSection guests={guests} accounts={accountOptions} />
+
+      <section className="flex flex-col gap-2.5">
+        <h2 className="font-heading text-xl font-semibold">Wasze dane</h2>
+        <p className="text-sm text-muted-foreground">Wszystkie rozgrywki grupy do pobrania, np. jako kopia zapasowa.</p>
+        <div className="grid grid-cols-2 gap-2">
+          {/* Plain links: the browser downloads the file. */}
+          <a href="/api/export?format=csv" download className={exportLink}>
+            <Download className="size-4" aria-hidden="true" />
+            Pobierz CSV
+          </a>
+          <a href="/api/export?format=json" download className={exportLink}>
+            <Download className="size-4" aria-hidden="true" />
+            Kopia (JSON)
+          </a>
+        </div>
+      </section>
 
       <section className="flex flex-col gap-2.5">
         <h2 className="font-heading text-xl font-semibold">Ustawienia</h2>
