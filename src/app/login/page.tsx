@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
 import { Logo } from "@/components/logo";
+import { DEV_ACCOUNTS, isDevMode } from "@/lib/dev";
 import { getCurrentUser } from "@/lib/session";
 
 // Reads the session to decide where to send the user; nothing useful to show before that.
@@ -33,6 +34,20 @@ export default async function LoginPage() {
 
       <div className="flex flex-col gap-3">
         <GoogleSignInButton />
+        {isDevMode() && (
+          <div className="grid grid-cols-3 gap-2">
+            {Object.entries(DEV_ACCOUNTS).map(([key, account]) => (
+              // Plain link: the route sets the cookie and redirects.
+              <a
+                key={key}
+                href={`/api/dev/login?as=${key}`}
+                className="flex h-11 items-center justify-center rounded-xl border border-dashed border-muted-foreground/50 text-xs font-semibold text-highlight"
+              >
+                Dev: {account.label}
+              </a>
+            ))}
+          </div>
+        )}
         <p className="mt-2 text-center text-[13px] leading-normal text-muted-foreground">
           Pierwsze logowanie tworzy konto. Dostęp włącza administrator grupy.
         </p>

@@ -1,0 +1,374 @@
+[
+ {
+  "bggId": 13,
+  "name": "Catan",
+  "year": 1995,
+  "imageUrl": "https://cf.geekdo-images.com/0XODRpReiZBFUffEcqT5-Q__original/img/oRc0AomWA9ZtFqQDZiZbIyKE1j0=/0x0/filters:format(png)/pic9156909.png",
+  "thumbnailUrl": "https://cf.geekdo-images.com/0XODRpReiZBFUffEcqT5-Q__small/img/SNVfF23OQafv3u8xdFolJnMkBoM=/fit-in/200x150/filters:strip_icc()/pic9156909.png",
+  "minPlayers": 3,
+  "maxPlayers": 4,
+  "playingTime": 120,
+  "weight": 2.28,
+  "alternateNames": [
+   "Catan telepesei",
+   "Catan: Das Spiel",
+   "Catan: Die Bordspel",
+   "Catan: El Juego",
+   "Catan: Gra planszowa",
+   "Catan: Il Gioco",
+   "Catan: Landnemarnir",
+   "Catan: O Jogo",
+   "Catan: Osnovna igra",
+   "Catan: Základní hra",
+   "Catane",
+   "Catanin Uudisasukkaat"
+  ]
+ },
+ {
+  "bggId": 822,
+  "name": "Carcassonne",
+  "year": 2000,
+  "imageUrl": "https://cf.geekdo-images.com/peUgu3A20LRmAXAMyDQfpQ__original/img/bP18m_PYjyFOv1IBGgMOteQUneA=/0x0/filters:format(jpeg)/pic8621446.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/peUgu3A20LRmAXAMyDQfpQ__small/img/oEEslN-EGqh82sNI6Aj4_MFXYg0=/fit-in/200x150/filters:strip_icc()/pic8621446.jpg",
+  "minPlayers": 2,
+  "maxPlayers": 5,
+  "playingTime": 45,
+  "weight": 1.88,
+  "alternateNames": [
+   "Carcassonne da viaggio",
+   "Carcassonne de voyage",
+   "Carcassonne Jubilee Edition",
+   "Carcassonne: Plus",
+   "Carcassonne: Reiseditie",
+   "Domínio de Carcassonne",
+   "Reise-Carcassonne",
+   "Travel Carcassonne"
+  ]
+ },
+ {
+  "bggId": 9209,
+  "name": "Ticket to Ride",
+  "year": 2004,
+  "imageUrl": "https://cf.geekdo-images.com/kdWYkW-7AqG63HhqPL6ekA__original/img/rWF8r4JXXCQQ7QhiWHhmT-rQ3Pc=/0x0/filters:format(jpeg)/pic8937637.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/kdWYkW-7AqG63HhqPL6ekA__small/img/5G46jv8MFh_BfX67iMSouTMhKxc=/fit-in/200x150/filters:strip_icc()/pic8937637.jpg",
+  "minPlayers": 2,
+  "maxPlayers": 5,
+  "playingTime": 60,
+  "weight": 1.82,
+  "alternateNames": [
+   "Les Aventuriers du Rail",
+   "Jízdenky, prosím!",
+   "Menolippu",
+   "Wsiąść do Pociągu",
+   "Zug um Zug"
+  ]
+ },
+ {
+  "bggId": 266192,
+  "name": "Wingspan",
+  "year": 2019,
+  "imageUrl": "https://cf.geekdo-images.com/yLZJCVLlIx4c7eJEWUNJ7w__original/img/cI782Zis9cT66j2MjSHKJGnFPNw=/0x0/filters:format(jpeg)/pic4458123.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/yLZJCVLlIx4c7eJEWUNJ7w__small/img/VNToqgS2-pOGU6MuvIkMPKn_y-s=/fit-in/200x150/filters:strip_icc()/pic4458123.jpg",
+  "minPlayers": 1,
+  "maxPlayers": 5,
+  "playingTime": 70,
+  "weight": 2.48,
+  "alternateNames": [
+   "Fesztáv",
+   "Flügelschlag",
+   "Na křídlech",
+   "Na skrzydłach",
+   "Spārnotie",
+   "Sparnuotieji",
+   "Tiivulised",
+   "Wingspan srpsko izdanje",
+   "Wingspan: Lumea păsărilor"
+  ]
+ },
+ {
+  "bggId": 230802,
+  "name": "Azul",
+  "year": 2017,
+  "imageUrl": "https://cf.geekdo-images.com/aPSHJO0d0XOpQR5X-wJonw__original/img/AkbtYVc6xXJF3c9EUrakklcclKw=/0x0/filters:format(png)/pic6973671.png",
+  "thumbnailUrl": "https://cf.geekdo-images.com/aPSHJO0d0XOpQR5X-wJonw__small/img/ccsXKrdGJw-YSClWwzVUwk5Nh9Y=/fit-in/200x150/filters:strip_icc()/pic6973671.png",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "playingTime": 45,
+  "weight": 1.77,
+  "alternateNames": [
+   "Azul Mini"
+  ]
+ },
+ {
+  "bggId": 68448,
+  "name": "7 Wonders",
+  "year": 2010,
+  "imageUrl": "https://cf.geekdo-images.com/35h9Za_JvMMMtx_92kT0Jg__original/img/jt70jJDZ1y1FWJs4ZQf5FI8APVY=/0x0/filters:format(jpeg)/pic7149798.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/35h9Za_JvMMMtx_92kT0Jg__small/img/BUOso8b0M1aUOkU80FWlhE8uuxc=/fit-in/200x150/filters:strip_icc()/pic7149798.jpg",
+  "minPlayers": 2,
+  "maxPlayers": 7,
+  "playingTime": 30,
+  "weight": 2.31,
+  "alternateNames": [
+   "7 csoda",
+   "7 Cudów Świata",
+   "7 divů světa"
+  ]
+ },
+ {
+  "bggId": 167791,
+  "name": "Terraforming Mars",
+  "year": 2016,
+  "imageUrl": "https://cf.geekdo-images.com/wg9oOLcsKvDesSUdZQ4rxw__original/img/thIqWDnH9utKuoKVEUqveDixprI=/0x0/filters:format(jpeg)/pic3536616.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/wg9oOLcsKvDesSUdZQ4rxw__small/img/BTxqxgYay5tHJfVoJ2NF5g43_gA=/fit-in/200x150/filters:strip_icc()/pic3536616.jpg",
+  "minPlayers": 1,
+  "maxPlayers": 5,
+  "playingTime": 120,
+  "weight": 3.27,
+  "alternateNames": [
+   "A Mars terraformálása",
+   "Mars: Teraformace",
+   "Teraformiranje Marsa",
+   "Terraformacja Marsa",
+   "Terraformarea Planetei Marte"
+  ]
+ },
+ {
+  "bggId": 224517,
+  "name": "Brass: Birmingham",
+  "year": 2018,
+  "imageUrl": "https://cf.geekdo-images.com/x3zxjr-Vw5iU4yDPg70Jgw__original/img/FpyxH41Y6_ROoePAilPNEhXnzO8=/0x0/filters:format(jpeg)/pic3490053.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/x3zxjr-Vw5iU4yDPg70Jgw__small/img/o18rjEemoWaVru9Y2TyPwuIaRfE=/fit-in/200x150/filters:strip_icc()/pic3490053.jpg",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "playingTime": 120,
+  "weight": 3.86,
+  "alternateNames": []
+ },
+ {
+  "bggId": 178900,
+  "name": "Codenames",
+  "year": 2015,
+  "imageUrl": "https://cf.geekdo-images.com/nC6ifPCDnAItwoKSKXVrnw__original/img/Id-jjIer_61ZbvI2_RVRCeBZFY4=/0x0/filters:format(jpeg)/pic8907965.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/nC6ifPCDnAItwoKSKXVrnw__small/img/1iZav_8ZqurrDbvkZA9GcFhB5x0=/fit-in/200x150/filters:strip_icc()/pic8907965.jpg",
+  "minPlayers": 2,
+  "maxPlayers": 8,
+  "playingTime": 15,
+  "weight": 1.25,
+  "alternateNames": [
+   "Codenames Afrikaans",
+   "Codenames Edisi Indonesia",
+   "Codenames Québec",
+   "Codenames XXL",
+   "Codi secret",
+   "Código secreto",
+   "Codinomes",
+   "Fedőnevek",
+   "Fedőnevek",
+   "Krycí jména",
+   "Krycí jména XXL",
+   "Krycie mená"
+  ]
+ },
+ {
+  "bggId": 148228,
+  "name": "Splendor",
+  "year": 2014,
+  "imageUrl": "https://cf.geekdo-images.com/vNFe4JkhKAERzi4T0Ntwpw__original/img/rqcUdtu_N4v-SpI96XVmpYHnJww=/0x0/filters:format(png)/pic8234167.png",
+  "thumbnailUrl": "https://cf.geekdo-images.com/vNFe4JkhKAERzi4T0Ntwpw__small/img/KKU_42Uswt4tKCpf1zY5kTzgr-g=/fit-in/200x150/filters:strip_icc()/pic8234167.png",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "playingTime": 30,
+  "weight": 1.77,
+  "alternateNames": []
+ },
+ {
+  "bggId": 39856,
+  "name": "Dixit",
+  "year": 2008,
+  "imageUrl": "https://cf.geekdo-images.com/J0PlHArkZDJ57H-brXW2Fw__original/img/jt3kFCHJ3HJ2079dMLwipFZqdQg=/0x0/filters:format(jpeg)/pic6738336.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/J0PlHArkZDJ57H-brXW2Fw__small/img/QVwPXskFikQwBQlrdLJBAiRGgdg=/fit-in/200x150/filters:strip_icc()/pic6738336.jpg",
+  "minPlayers": 3,
+  "maxPlayers": 8,
+  "playingTime": 30,
+  "weight": 1.19,
+  "alternateNames": []
+ },
+ {
+  "bggId": 30549,
+  "name": "Pandemic",
+  "year": 2008,
+  "imageUrl": "https://cf.geekdo-images.com/S3ybV1LAp-8SnHIXLLjVqA__original/img/IsrvRLpUV1TEyZsO5rC-btXaPz0=/0x0/filters:format(jpeg)/pic1534148.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/S3ybV1LAp-8SnHIXLLjVqA__small/img/oqViRj6nVxK3m36NluTxU1PZkrk=/fit-in/200x150/filters:strip_icc()/pic1534148.jpg",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "playingTime": 45,
+  "weight": 2.39,
+  "alternateNames": [
+   "EPIZOotic",
+   "Pandemia",
+   "Pandemia 10 Aniversario",
+   "Pandemia: Una Nuova Sfida",
+   "Pandemic, 10 Jahre Jubiläumsedition",
+   "Pandemic, Edición 10º Aniversario",
+   "Pandemic: 10th Anniversary Edition",
+   "Pandemic: Edition 10ème anniversaire",
+   "Pandemic: Una nuova sfida",
+   "Pandémie",
+   "Pandemie"
+  ]
+ },
+ {
+  "bggId": 199792,
+  "name": "Everdell",
+  "year": 2018,
+  "imageUrl": "https://cf.geekdo-images.com/fjE7V5LNq31yVEW_yuqI-Q__original/img/HQ1ti16wT9lqja5_h3gUfHUIcVI=/0x0/filters:format(png)/pic3918905.png",
+  "thumbnailUrl": "https://cf.geekdo-images.com/fjE7V5LNq31yVEW_yuqI-Q__small/img/Cf_mYxR_VvdjTEPXseSurni2JNI=/fit-in/200x150/filters:strip_icc()/pic3918905.png",
+  "minPlayers": 1,
+  "maxPlayers": 4,
+  "playingTime": 80,
+  "weight": 2.84,
+  "alternateNames": [
+   "Divukraj",
+   "Everdel",
+   "Everdel Esencijalno izdanje",
+   "Everdell: Az Örökfa Árnyékában",
+   "Everdell: Edición esencial",
+   "Everdell: Édition Essentielle",
+   "Everdell: Essentials Edition",
+   "Everdell: Temel Sürüm",
+   "Valea de Smarald"
+  ]
+ },
+ {
+  "bggId": 295947,
+  "name": "Cascadia",
+  "year": 2021,
+  "imageUrl": "https://cf.geekdo-images.com/MjeJZfulbsM1DSV3DrGJYA__original/img/B374C04Eip7fmQBGJzgiOTp-jyQ=/0x0/filters:format(jpeg)/pic5100691.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/MjeJZfulbsM1DSV3DrGJYA__small/img/tVSFjSxYEcw7sKj3unIIQV8kxoc=/fit-in/200x150/filters:strip_icc()/pic5100691.jpg",
+  "minPlayers": 1,
+  "maxPlayers": 4,
+  "playingTime": 45,
+  "weight": 1.85,
+  "alternateNames": [
+   "Cascadia vadvilága",
+   "Cascadia: Im Herzen der Natur",
+   "Kalikasan",
+   "Kaskadia",
+   "Kaskádie",
+   "Kaskadija"
+  ]
+ },
+ {
+  "bggId": 284083,
+  "name": "The Crew: The Quest for Planet Nine",
+  "year": 2019,
+  "imageUrl": "https://cf.geekdo-images.com/98LnQShydr11OBKS46xY-Q__original/img/Q-ZkgnuBu9OTBr7J3qnqPjqamAE=/0x0/filters:format(jpeg)/pic5687013.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/98LnQShydr11OBKS46xY-Q__small/img/et-fnuozyOdBOVL-5kSS3_7I8fw=/fit-in/200x150/filters:strip_icc()/pic5687013.jpg",
+  "minPlayers": 2,
+  "maxPlayers": 5,
+  "playingTime": 20,
+  "weight": 1.97,
+  "alternateNames": [
+   "The Crew",
+   "The Crew: Alla Scoperta del Pianeta Nove",
+   "The Crew: En quête de la neuvième planète",
+   "The Crew: În căutarea celei de-a noua planete",
+   "The Crew: Iskanje devetega planeta",
+   "The Crew: Küldetés a 9. bolygóhoz",
+   "De Crew: Op weg naar de 9e Planeet",
+   "Die Crew: Reist gemeinsam zum 9. Planeten",
+   "Keşif: Gezegen 9 Görevi",
+   "Odysea: Společně k deváté planetě",
+   "Posada: Potraga za devetom planetom",
+   "A Tripulação: Em Busca do Nono Planeta"
+  ]
+ },
+ {
+  "bggId": 204583,
+  "name": "Kingdomino",
+  "year": 2016,
+  "imageUrl": "https://cf.geekdo-images.com/c0m3gwZTcfKoLI63ASio8g__original/img/HT6NQPT0cSFcZXjSewtjTO_NBAE=/0x0/filters:format(png)/pic8443569.png",
+  "thumbnailUrl": "https://cf.geekdo-images.com/c0m3gwZTcfKoLI63ASio8g__small/img/4p4Xydg0tze9UFcd6oUbCnVyxCw=/fit-in/200x150/filters:strip_icc()/pic8443569.png",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "playingTime": 25,
+  "weight": 1.24,
+  "alternateNames": [
+   "K-Domino'Z",
+   "Kingdomino XXL",
+   "Kingdomino: Expo 2020"
+  ]
+ },
+ {
+  "bggId": 163412,
+  "name": "Patchwork",
+  "year": 2014,
+  "imageUrl": "https://cf.geekdo-images.com/xNSaIHCKr_cc7Q2rQSSJPQ__original/img/HJJdVosBV35kj8pQ6wmQMiJRhVA=/0x0/filters:format(jpeg)/pic9273518.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/xNSaIHCKr_cc7Q2rQSSJPQ__small/img/9Kf3YKiVIJxd_EbqJEJFdlGfj7I=/fit-in/200x150/filters:strip_icc()/pic9273518.jpg",
+  "minPlayers": 2,
+  "maxPlayers": 2,
+  "playingTime": 30,
+  "weight": 1.6,
+  "alternateNames": [
+   "Patchwork Décimo Aniversario",
+   "Patchwork Jubileumeditie",
+   "Patchwork Specials: 10 Year Anniversary Edition",
+   "Patchwork: 10 éves jubileumi kiadás",
+   "Patchwork: 10 Jahre Jubiläumsedition",
+   "Patchwork: Americana Edition",
+   "Patchwork: Christmas Edition",
+   "Patchwork: Edición Andina",
+   "Patchwork: Edición Halloween",
+   "Patchwork: Edición San Valentín",
+   "Patchwork: Edition 10ème Anniversaire",
+   "Patchwork: Edycja Zimowa"
+  ]
+ },
+ {
+  "bggId": 316554,
+  "name": "Dune: Imperium",
+  "year": 2020,
+  "imageUrl": "https://cf.geekdo-images.com/PhjygpWSo-0labGrPBMyyg__original/img/mZzaBAEEJpMlHWWmC0R6Su0OibQ=/0x0/filters:format(jpeg)/pic5666597.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/PhjygpWSo-0labGrPBMyyg__small/img/JGgY-nBmkyB8WRp8vcoBLlNMQ5U=/fit-in/200x150/filters:strip_icc()/pic5666597.jpg",
+  "minPlayers": 1,
+  "maxPlayers": 4,
+  "playingTime": 120,
+  "weight": 3.08,
+  "alternateNames": [
+   "Dina: Imperijum",
+   "Diuna: Imperium",
+   "Duna: Imperium",
+   "Duna: Impérium",
+   "Dűne: Impérium"
+  ]
+ },
+ {
+  "bggId": 169786,
+  "name": "Scythe",
+  "year": 2016,
+  "imageUrl": "https://cf.geekdo-images.com/7k_nOxpO9OGIjhLq2BUZdA__original/img/HlDb9F365w0tSP8uD1vf1pfniQE=/0x0/filters:format(jpeg)/pic3163924.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/7k_nOxpO9OGIjhLq2BUZdA__small/img/eQ69OEDdjYjfKg6q5Navee87skU=/fit-in/200x150/filters:strip_icc()/pic3163924.jpg",
+  "minPlayers": 1,
+  "maxPlayers": 5,
+  "playingTime": 115,
+  "weight": 3.45,
+  "alternateNames": [
+   "Sçythe"
+  ]
+ },
+ {
+  "bggId": 133473,
+  "name": "Sushi Go!",
+  "year": 2013,
+  "imageUrl": "https://cf.geekdo-images.com/Fn3PSPZVxa3YurlorITQ1Q__original/img/5vRsn2TT9eJmq27i9HtLWKpB_xs=/0x0/filters:format(jpeg)/pic1900075.jpg",
+  "thumbnailUrl": "https://cf.geekdo-images.com/Fn3PSPZVxa3YurlorITQ1Q__small/img/6XF493O0tSyLyZP5ArlcZrOTMXQ=/fit-in/200x150/filters:strip_icc()/pic1900075.jpg",
+  "minPlayers": 2,
+  "maxPlayers": 5,
+  "playingTime": 15,
+  "weight": 1.16,
+  "alternateNames": [
+   "Tidal"
+  ]
+ }
+]

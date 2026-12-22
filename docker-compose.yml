@@ -1,0 +1,14 @@
+# Local database for development and E2E tests (never used in production).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: planszownik
+      POSTGRES_PASSWORD: planszownik
+      POSTGRES_DB: planszownik_dev
+    ports:
+      - "127.0.0.1:5442:5432"
+    volumes:
+      - dev-db:/var/lib/postgresql/data
+volumes:
+  dev-db:
