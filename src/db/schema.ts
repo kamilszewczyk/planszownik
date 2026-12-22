@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import {
   boolean,
+  date,
   index,
   integer,
   pgTable,
@@ -79,6 +80,21 @@ export const player = pgTable(
   (t) => [index("player_created_by_id_idx").on(t.createdById)],
 );
 
+/** Several plays of the same day with the same people, e.g. one evening at someone's place. */
+export const gameNight = pgTable(
+  "game_night",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Calendar day in Europe/Warsaw. */
+    day: date("day", { mode: "string" }).notNull(),
+    location: text("location"),
+    notes: text("notes"),
+    createdById: text("created_by_id").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("game_night_day_idx").on(t.day)],
+);
+
 export const play = pgTable(
   "play",
   {
@@ -97,6 +113,7 @@ export const play = pgTable(
     scoringType: text("scoring_type").$type<ScoringType>().default("points").notNull(),
     location: text("location"),
     notes: text("notes"),
+    nightId: uuid("night_id").references(() => gameNight.id, { onDelete: "set null" }),
     createdById: text("created_by_id").references(() => user.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
@@ -108,6 +125,7 @@ export const play = pgTable(
     index("play_game_id_idx").on(t.gameId),
     index("play_played_at_idx").on(t.playedAt),
     index("play_status_idx").on(t.status),
+    index("play_night_id_idx").on(t.nightId),
   ],
 );
 
@@ -171,6 +189,11 @@ export const playRelations = relations(play, ({ one, many }) => ({
   game: one(game, { fields: [play.gameId], references: [game.id] }),
   participants: many(playParticipant),
   photos: many(playPhoto),
+  night: one(gameNight, { fields: [play.nightId], references: [gameNight.id] }),
+}));
+
+export const gameNightRelations = relations(gameNight, ({ many }) => ({
+  plays: many(play),
 }));
 
 export const playParticipantRelations = relations(playParticipant, ({ one }) => ({

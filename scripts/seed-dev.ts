@@ -48,7 +48,7 @@ async function insert(table: string, row: Record<string, unknown>): Promise<stri
 
 await client.query("begin");
 await client.query(
-  `truncate "play_photo", "play_participant", "play", "collection_item", "game_name", "game", "player",
+  `truncate "play_photo", "play_participant", "play", "game_night", "collection_item", "game_name", "game", "player",
    "session", "account", "verification", "user" cascade`,
 );
 

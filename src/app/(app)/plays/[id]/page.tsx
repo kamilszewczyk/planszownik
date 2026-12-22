@@ -1,4 +1,4 @@
-import { ChevronLeft, Pencil } from "lucide-react";
+import { ChevronLeft, MoonStar, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,6 +13,7 @@ import { canEditPlay, getPlay, sortParticipants, UUID_RE } from "@/lib/plays";
 import { requireApprovedUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { DeletePlayButton } from "./delete-play-button";
+import { DetachNightButton } from "./detach-night-button";
 import { PlayPhotos } from "./play-photos";
 
 export const metadata: Metadata = { title: "Rozgrywka · Planszownik" };
@@ -79,6 +80,16 @@ async function PlayContent({ params }: { params: Promise<{ id: string }> }) {
           </span>
         </span>
       </Link>
+
+      {p.night && (
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3.5 py-2.5">
+          <MoonStar className="size-5 shrink-0 text-highlight" aria-hidden="true" />
+          <Link href={`/nights/${p.night.id}`} className="min-w-0 flex-1 truncate text-[15px] font-semibold">
+            Część wieczoru gier{p.night.location ? ` · ${p.night.location}` : ""}
+          </Link>
+          {editable && <DetachNightButton playId={p.id} />}
+        </div>
+      )}
 
       <section className="flex flex-col gap-2">
         <h2 className="font-heading text-xl font-semibold">Wyniki</h2>

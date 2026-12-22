@@ -3,11 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/page-skeleton";
+import { NightListItem } from "@/components/night-list-item";
 import { PlayListItem } from "@/components/play-list-item";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { play } from "@/db/schema";
 import { plural } from "@/lib/format";
+import { groupByNight } from "@/lib/night-groups";
 import { countPlays, listPlays, UUID_RE } from "@/lib/plays";
 import { requireApprovedUser } from "@/lib/session";
 import { HistoryFilters } from "./history-filters";
@@ -93,10 +95,14 @@ async function HistoryContent({ searchParams }: { searchParams: SearchParams }) 
       {groups.map((g) => (
         <section key={g.label} className="flex flex-col gap-2.5">
           <h2 className="font-heading text-lg font-semibold first-letter:uppercase">{g.label}</h2>
-          <div className="grid gap-2.5 lg:grid-cols-2 lg:gap-4">
-            {g.plays.map((p) => (
-              <PlayListItem key={p.id} play={p} now={now} />
-            ))}
+          <div className="grid gap-2.5 lg:grid-cols-2 lg:items-start lg:gap-4">
+            {groupByNight(g.plays).map((item) =>
+              item.kind === "night" ? (
+                <NightListItem key={item.nightId} nightId={item.nightId} plays={item.plays} now={now} />
+              ) : (
+                <PlayListItem key={item.play.id} play={item.play} now={now} />
+              ),
+            )}
           </div>
         </section>
       ))}

@@ -3,10 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Avatar } from "@/components/avatar";
 import { PageSkeleton } from "@/components/page-skeleton";
+import { NightListItem } from "@/components/night-list-item";
 import { PlayListItem } from "@/components/play-list-item";
 import { db } from "@/db";
 import { play, playParticipant } from "@/db/schema";
 import { plural, toDayKey } from "@/lib/format";
+import { groupByNight } from "@/lib/night-groups";
 import { getPlayerForUser, listPlays } from "@/lib/plays";
 import { requireApprovedUser } from "@/lib/session";
 
@@ -46,7 +48,7 @@ async function HomeContent() {
       .from(playParticipant)
       .innerJoin(play, eq(play.id, playParticipant.playId))
       .where(and(eq(playParticipant.playerId, me.id), eq(play.status, "finished"), gte(play.playedAt, since))),
-    listPlays({ limit: 5 }),
+    listPlays({ limit: 8 }),
   ]);
 
   const kpis = [
@@ -102,7 +104,13 @@ async function HomeContent() {
               </p>
             </div>
           ) : (
-            recent.map((p) => <PlayListItem key={p.id} play={p} now={now} />)
+            groupByNight(recent).map((item) =>
+            item.kind === "night" ? (
+              <NightListItem key={item.nightId} nightId={item.nightId} plays={item.plays} now={now} />
+            ) : (
+              <PlayListItem key={item.play.id} play={item.play} now={now} />
+            ),
+          )
           )}
         </section>
       </div>

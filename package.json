@@ -12,7 +12,7 @@
     "auth:generate": "npx auth@latest generate --config src/lib/auth.ts --output src/db/auth-schema.ts",
     "test": "vitest run",
     "dev:db": "docker compose up -d",
-    "dev:setup": "node scripts/with-dev-env.mjs sh -c \"drizzle-kit migrate && node scripts/seed-dev.ts\"",
+    "dev:setup": "node scripts/with-dev-env.mjs sh -c \"drizzle-kit migrate && node scripts/seed-dev.ts && node scripts/backfill-nights.ts\"",
     "dev:local": "node scripts/with-dev-env.mjs next dev",
     "test:e2e": "playwright test"
   },

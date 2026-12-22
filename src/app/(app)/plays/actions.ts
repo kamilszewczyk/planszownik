@@ -8,6 +8,7 @@ import { game, play, playParticipant, playPhoto, player, type ScoringType } from
 import { deleteBlobs, deletePlayPhoto } from "@/lib/photos";
 import { toDayKey } from "@/lib/format";
 import { positionsByScore } from "@/lib/play-results";
+import { dissolveIfTooSmall, syncNightForPlay } from "@/lib/nights";
 import { canEditPlay, getPlay, UUID_RE } from "@/lib/plays";
 import { requireApprovedUser } from "@/lib/session";
 
@@ -147,6 +148,11 @@ export async function savePlayAction(input: SavePlayInput): Promise<{ playId: st
           isWinner: input.scoringType === "cooperative" ? coopWin : p.isWinner,
         })),
       );
+      // Group into a game night when the play is new (or just finished on the timer) or moved to another day.
+      // Other edits keep the night as it is, so a play detached by hand stays detached.
+      if (!existing || existing.status !== "finished" || toDayKey(existing.playedAt) !== input.date) {
+        await syncNightForPlay(tx, id, user.id);
+      }
       return id;
     });
   } catch (e) {
@@ -166,6 +172,7 @@ export async function deletePlayAction(playId: string) {
   const existing = await getPlay(playId);
   if (!existing || !canEditPlay(existing, user.id)) return;
   await db.delete(play).where(eq(play.id, playId));
+  if (existing.nightId) await dissolveIfTooSmall(db, existing.nightId);
   await deleteBlobs(existing.photos.map((p) => p.url));
   revalidatePath("/", "layout");
   redirect("/plays");

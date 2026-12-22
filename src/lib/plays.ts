@@ -141,6 +141,7 @@ export async function listPlays(filters: PlayFilters = {}) {
       game: { columns: { id: true, name: true, displayName: true, thumbnailUrl: true, imageUrl: true } },
       participants: { with: { player: { columns: { id: true, name: true, userId: true } } } },
       photos: { columns: { id: true } },
+      night: { columns: { id: true, day: true, location: true } },
     },
   });
 }
@@ -167,6 +168,7 @@ export async function getPlay(id: string) {
       game: true,
       participants: { with: { player: { columns: { id: true, name: true, userId: true, createdById: true } } } },
       photos: { orderBy: (p, { asc }) => [asc(p.createdAt)] },
+      night: { columns: { id: true, day: true, location: true } },
     },
   });
 }

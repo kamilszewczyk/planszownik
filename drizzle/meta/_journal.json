@@ -15,6 +15,20 @@
       "when": 1797934484000,
       "tag": "0001_timer_pause",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797962444997,
+      "tag": "0002_game_nights",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797962445487,
+      "tag": "0003_unaccent",
+      "breakpoints": true
     }
   ]
 }
